@@ -1,0 +1,3505 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-UVTools - 多协议无线电工具</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      /* 设置选项卡样式 */
+      .settings-tabs {
+        display: flex;
+        gap: 0;
+        margin-bottom: 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .settings-tabs .tab-btn {
+        padding: 0.75rem 1.5rem;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        color: var(--text-muted);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .settings-tabs .tab-btn:hover {
+        color: var(--text);
+        background: var(--bg-hover);
+      }
+      .settings-tabs .tab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+      }
+      .settings-tabs .tab-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+      .tab-content {
+        display: none !important;
+        padding: 1.5rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+      }
+      .tab-content.active {
+        display: block !important;
+      }
+      /* FM收音机表格 */
+      .radio-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .radio-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      .radio-table th, .radio-table td {
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        text-align: left;
+      }
+      .radio-table th {
+        background: var(--bg-darker, #e0e0e0);
+        font-weight: 600;
+      }
+      .radio-table input[type="number"] {
+        width: 150px;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--bg-input);
+        color: var(--text);
+      }
+      /* DTMF表格 */
+      .dtmf-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      .dtmf-table th,
+      .dtmf-table td {
+        padding: 0.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+      .dtmf-table th {
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+      }
+      .dtmf-table input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--bg-input);
+        color: var(--text);
+        font-family: monospace;
+      }
+      .dtmf-table input:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+      .dtmf-table .index-col {
+        width: 50px;
+        text-align: center;
+        color: var(--text-muted);
+      }
+      .dtmf-table .clear-btn {
+        padding: 0.25rem 0.5rem;
+        background: var(--bg-hover);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+      .dtmf-table .clear-btn:hover {
+        background: var(--danger);
+        color: white;
+        border-color: var(--danger);
+      }
+      .dtmf-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="theme-switcher">
+        <label for="themeSelect" class="theme-label">主题:</label>
+        <select id="themeSelect">
+          <optgroup label="── 深色主题 ──">
+            <option value="dark">🌙 深色</option>
+            <option value="midnight">🌌 午夜</option>
+            <option value="ocean">🌊 海洋</option>
+            <option value="forest">🌲 森林</option>
+            <option value="sunset">🌅 日落</option>
+            <option value="cyberpunk">💜 赛博朋克</option>
+            <option value="retro">📟 复古</option>
+          </optgroup>
+          <optgroup label="── 热门主题 ──">
+            <option value="nord">❄️ Nord</option>
+            <option value="dracula">🧛 德古拉</option>
+            <option value="monokai">🎨 Monokai</option>
+            <option value="solarized">☀️ Solarized</option>
+            <option value="gruvbox">🟠 Gruvbox</option>
+            <option value="tokyo">🗼 东京之夜</option>
+            <option value="catppuccin">🐱 Catppuccin</option>
+            <option value="rosepine">🌸 玫瑰松</option>
+            <option value="onedark">⚫ One Dark</option>
+          </optgroup>
+          <optgroup label="── 浅色主题 ──">
+            <option value="light">☀️ 浅色</option>
+            <option value="cream">🍦 奶油</option>
+            <option value="bluelight">🔵 蓝光</option>
+            <option value="lavender">💜 薰衣草</option>
+            <option value="mint">🌿 薄荷</option>
+            <option value="roselight">🌹 玫瑰</option>
+            <option value="paper">📄 纸张</option>
+            <option value="sky">🌤️ 天空</option>
+          </optgroup>
+          <optgroup label="── 无障碍主题 ──">
+            <option value="contrast">⚡ 高对比度</option>
+          </optgroup>
+        </select>
+      </div>
+      
+      <!-- 导航栏 - 所有页面可见 -->
+      <nav class="main-nav">
+        <div class="nav-top">
+          <a href="#home" class="nav-brand">Multi-UVTools</a>
+          <div class="nav-links">
+            <a href="#instructions" class="nav-item" data-nav="instructions">首页</a>
+            <a href="#home" class="nav-item" data-nav="home">工具</a>
+            <a href="#k1" class="nav-item" data-nav="k1">刷机</a>
+            <a href="#channels" class="nav-item" data-nav="channels">频道</a>
+            <a href="#settings" class="nav-item k5-only" data-nav="settings">设置</a>
+            <a href="#tk11-settings" class="nav-item tk11-only" data-nav="tk11-settings" style="display: none;">设置</a>
+            <a href="#mirror" class="nav-item" data-nav="mirror">屏幕镜像</a>
+            <a href="#smr" class="nav-item" data-nav="smr">短消息</a>
+            <a href="#unbricking" class="nav-item k5-only" data-nav="unbricking">救砖</a>
+          </div>
+        </div>
+        <div class="nav-status">
+          <select id="radioTypeSelect" class="radio-type-select nav-radio-type" title="选择无线电类型">
+            <option value="K5" selected>📻 UV-K5/K1</option>
+            <option value="TK11">📻 TK11/RT-890</option>
+          </select>
+          <span class="status-dot" id="homeStatusDot" data-status="disconnected"></span>
+          <span id="connectionLabel" class="status-label">未连接</span>
+          <span id="deviceInfo" class="status-device">无端口</span>
+          <span id="firmwareInfo" class="status-firmware">-</span>
+          <select id="baudSelect" class="nav-baud">
+            <option value="38400" selected>38400</option>
+            <option value="115200">115200</option>
+          </select>
+          <button id="connectBtn" class="nav-btn primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" width="16" height="16">
+              <path d="M8 12h8"></path>
+              <path d="M5 12l3-3v6l-3-3z"></path>
+              <path d="M19 12l-3 3V9l3 3z"></path>
+            </svg>
+            连接
+          </button>
+          <button id="disconnectBtn" class="nav-btn ghost" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" width="16" height="16">
+              <path d="M6 6l12 12"></path>
+              <path d="M18 6l-12 12"></path>
+            </svg>
+            断开
+          </button>
+        </div>
+      </nav>
+      
+      <main class="app tool-scope">
+      <section class="page" id="instructions" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow">介绍</p>
+            <h1>使用说明</h1>
+            <p class="subtitle">
+              欢迎使用 Multi-UVTools。本应用帮助您管理泉盛无线电设备。
+            </p>
+          </div>
+        </header>
+
+        <!-- TK11 开发中警告 -->
+        <section class="panel tk11-only" style="display: none; background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; margin-bottom: 1rem;">
+          <h2 style="color: #856404;">⚠️ TK11 支持 - 开发中</h2>
+          <p style="color: #856404;">TK11 支持目前仍在开发中。部分功能可能无法正常工作。使用风险自负。</p>
+        </section>
+
+        <!-- K5 说明 -->
+        <section class="panel k5-only">
+          <h2>开始使用</h2>
+          <p>通过 USB 连接您的无线电。波特率：38400（默认）/ 115200（特定固件）。</p>
+          <h3>可用功能：</h3>
+          <ul style="list-style: disc; margin-left: 2rem; line-height: 1.8;">
+            <li><strong>工具：</strong>EEPROM 备份/恢复、校准管理、HEX 查看</li>
+            <li><strong>刷机：</strong>为 UV-K5/K6/5R 和 UV-K5 V3/K1 无线电刷写固件</li>
+            <li><strong>频道：</strong>读取、编辑和写入频道到无线电</li>
+            <li><strong>设置：</strong>编辑基本设置、DTMF 联系人、FM 收音机频率</li>
+            <li><strong>屏幕镜像：</strong>实时镜像无线电显示屏</li>
+            <li><strong>短消息：</strong>发送和接收 SMS 帧的短消息无线电</li>
+          </ul>
+          <h3>引导模式：</h3>
+          <p>要刷写固件，请按住 PTT 键同时打开电源，将无线电连接至引导模式。</p>
+
+
+          <div style="margin-top: 1.5rem; padding: 1.2rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border: 1px solid #0f3460; border-radius: 12px;">
+            <h3 style="color: #ffd700; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
+              ⭐ Quansheng UV-K5 完整文档 — Ludwich66 的维基
+            </h3>
+            <p style="color: #a2d2ff; line-height: 1.6; margin-bottom: 0.5rem;">
+              一份出色的文档和参考资料。
+            </p>
+            <p style="margin-top: 0.8rem;">
+              <a href="https://github.com/ludwich66/Quansheng_UV-K5_Wiki" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                在 GitHub 上查看维基
+              </a>
+            </p>
+          </div>
+          <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border: 1px solid #0f3460; border-radius: 12px;">
+            <h3 style="color: #e94560; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              开源项目
+            </h3>
+            <p style="color: #a2d2ff; line-height: 1.6; margin-bottom: 0.5rem;">
+              本网站可在我的 GitHub (<a href="https://github.com/spm81/Multi-UVTools" target="_blank" style="color: #e94560; text-decoration: none; font-weight: bold;">spm81</a>) <strong style="color: #fff;">Matoz</strong> 上找到。
+            </p>
+            <p style="color: #a2d2ff; line-height: 1.6; margin-bottom: 0.5rem;">
+              代码是开放的，以便每个人都可以贡献和改进网站。您也可以请求添加自定义固件，或者直接在 GitHub 上提交 Pull Request，我会将其添加到我的代码中。
+            </p>
+            <p style="color: #e94560; font-weight: bold; font-size: 1.1rem; margin-top: 1rem;">
+              希望您喜欢我的作品！ 🚀
+            </p>
+          </div>
+        </section>
+        
+        <!-- TK11 说明 -->
+        <section class="panel tk11-only" style="display: none;">
+          <h2>开始使用</h2>
+          <p>通过 USB 连接您的无线电。波特率：115200（默认）。</p>
+          <h3>可用功能：</h3>
+          <ul style="list-style: disc; margin-left: 2rem; line-height: 1.8;">
+            <li><strong>工具：</strong>EEPROM 备份/恢复、校准管理、HEX 查看</li>
+            <li><strong>刷机：</strong>为 TK11 和 RT-890 无线电刷写固件</li>
+            <li><strong>频道：</strong>读取、编辑和写入频道到无线电</li>
+          </ul>
+
+          <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border: 1px solid #0f3460; border-radius: 12px;">
+            <h3 style="color: #e94560; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              开源项目
+            </h3>
+            <p style="color: #a2d2ff; line-height: 1.6; margin-bottom: 0.5rem;">
+              本网站可在我的 GitHub (<a href="https://github.com/spm81/Multi-UVTools" target="_blank" style="color: #e94560; text-decoration: none; font-weight: bold;">spm81</a>) <strong style="color: #fff;">Matoz</strong> 上找到。
+            </p>
+            <p style="color: #a2d2ff; line-height: 1.6; margin-bottom: 0.5rem;">
+              代码是开放的，以便每个人都可以贡献和改进网站。您也可以请求添加自定义固件，或者直接在 GitHub 上提交 Pull Request，我会将其添加到我的代码中。
+            </p>
+            <p style="color: #e94560; font-weight: bold; font-size: 1.1rem; margin-top: 1rem;">
+              希望您喜欢我的作品！ 🚀
+            </p>
+            <p style="margin-top: 0.8rem;">
+              <a href="https://t.me/tk11quansheng" target="_blank" style="color: #e94560; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                加入 TK11 Telegram 群组
+              </a>
+            </p>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="home" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow" id="toolsEyebrow">UV-K5/K1 工具集</p>
+            <h1>管理无线电的工具</h1>
+            <p class="subtitle">
+              连接无线电以进行备份、恢复、固件更新、频道编辑和基本设置。
+            </p>
+            <p class="subtitle muted" style="font-size: 0.9rem; margin-top: 0.5rem;">
+              <span class="k5-only">内存：8 KB EEPROM | 200 个频道 | 外部 EEPROM</span>
+              <span class="tk11-only" style="display: none;">内存：128 KB (~132 KB 含校准) | 999 个频道 | 内部闪存</span>
+            </p>
+            <div class="tk11-only" style="display: none; margin-top: 1rem; padding: 1rem; background: #f59e0b22; border: 1px solid #f59e0b; border-radius: 8px; color: #f59e0b;">
+              ⚠️ <strong>TK11 支持正在开发中。</strong> 部分功能可能无法正常工作。
+            </div>
+          </div>
+        </header>
+
+        <section class="panel-grid">
+          <!-- 1. EEPROM 备份 -->
+          <section class="panel">
+            <h2>EEPROM 备份</h2>
+            <p class="muted">保存无线电的当前配置。</p>
+            <div class="field-row">
+              <label class="toggle">
+                <input type="checkbox" id="backupCalib" />
+                <span>包含校准数据</span>
+              </label>
+            </div>
+            <button id="backupBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 3v12" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              备份 EEPROM
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="backupPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="backupFill"></div>
+              </div>
+            </div>
+            <p class="hint" id="backupHint">文件将下载为 .bin 格式。</p>
+          </section>
+
+          <!-- 3. 恢复 EEPROM -->
+          <section class="panel">
+            <h2>恢复 EEPROM</h2>
+            <p class="muted">将备份文件恢复到无线电。</p>
+            <div class="field-row">
+              <label class="toggle">
+                <input type="checkbox" id="restoreCalib" />
+                <span>包含校准数据</span>
+              </label>
+            </div>
+            <div class="field-row">
+              <input type="file" id="restoreFile" accept=".bin" />
+            </div>
+            <button id="restoreBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              恢复 EEPROM
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="restorePct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="restoreFill"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. 导出校准 -->
+          <section class="panel k5-calib-only">
+            <h2>导出校准数据</h2>
+            <p class="muted">保存校准区域 (0x1E00-0x2000)。</p>
+            <button id="dumpCalibK5Btn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 3v12" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              导出校准数据
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="dumpCalibK5Pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="dumpCalibK5Fill"></div>
+              </div>
+            </div>
+            <p class="hint">校准文件将下载为 .bin 格式。</p>
+          </section>
+
+          <!-- 5. 恢复校准 -->
+          <section class="panel k5-calib-only">
+            <h2>恢复校准数据</h2>
+            <p class="muted">从备份文件恢复校准数据。</p>
+            <div class="field-row">
+              <input type="file" id="restoreCalibK5File" accept=".bin" />
+            </div>
+            <button id="restoreCalibK5Btn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              恢复校准数据
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="restoreCalibK5Pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="restoreCalibK5Fill"></div>
+              </div>
+            </div>
+            <p class="hint">预期大小：512 字节。</p>
+          </section>
+
+          <!-- TK11 导出校准 -->
+          <section class="panel tk11-only" style="display: none;">
+            <h2>导出校准数据</h2>
+            <p class="muted">保存校准区域 (0x020000-0x021000) - 4KB。</p>
+            <button id="dumpCalibTK11Btn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 3v12" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              导出校准数据
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="dumpCalibTK11Pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="dumpCalibTK11Fill"></div>
+              </div>
+            </div>
+            <p class="hint">TK11 校准文件将下载为 .bin 格式 (4096 字节)。</p>
+          </section>
+
+          <!-- TK11 恢复校准 -->
+          <section class="panel tk11-only" style="display: none;">
+            <h2>恢复校准数据</h2>
+            <p class="muted">从备份文件恢复校准数据 (0x020000-0x021000)。</p>
+            <div class="field-row">
+              <input type="file" id="restoreCalibTK11File" accept=".bin" />
+            </div>
+            <button id="restoreCalibTK11Btn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              恢复校准数据
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="restoreCalibTK11Pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="restoreCalibTK11Fill"></div>
+              </div>
+            </div>
+            <p class="hint">预期大小：4096 字节 (4KB)。</p>
+          </section>
+
+          <!-- 6. 默认校准 -->
+          <section class="panel k5-calib-only">
+            <h2>紧急校准恢复工具</h2>
+            <p class="muted">从预加载文件恢复校准。</p>
+            <p class="muted warning">⚠️ 警告：仅在紧急情况下使用（无线电有密码、锁定或配置错误），和/或仅当您没有无线电的校准文件时使用。</p>
+
+            <div class="field-row">
+              <label for="defaultCalibSelect">选择无线电型号</label>
+              <select id="defaultCalibSelect">
+                <option value="">-- 选择校准文件 --</option>
+                <option value="calibrations/UV-K5.bin">UV-K5</option>
+                <option value="calibrations/UV-K5(8).bin">UV-K5(8)</option>
+                <option value="calibrations/UV-5R_Plus.bin">UV-5R_Plus</option>
+                <option value="calibrations/UV-K5(99).bin">UV-K5(99)</option>
+                <option value="calibrations/K5V3_calibration.dat">UV-K5(v3)</option>
+                <option value="calibrations/UV-K1(8).bin">UV-K1(8)</option>
+              </select>
+            </div>
+            <button id="restoreDefaultCalibBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              恢复默认校准
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="defaultCalibPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="defaultCalibFill"></div>
+              </div>
+            </div>
+            <p class="hint" id="defaultCalibHint">选择型号以恢复其默认校准。</p>
+          </section>
+
+
+        </section>
+
+        <!-- 高级工具部分 -->
+        <h2 class="section-title collapsible collapsed" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('hidden');">高级工具 <span class="collapse-icon">▼</span></h2>
+        <section class="panel-grid hidden">
+          <!-- 读取 EEPROM -->
+          <section class="panel">
+            <h2>读取 EEPROM</h2>
+            <p class="muted">从无线电读取完整的 EEPROM 内容。</p>
+            <div class="field-group">
+              <label for="readEepromSize">大小</label>
+              <select id="readEepromSize">
+                <option value="8192" selected>8 KB (64Kbit) (0x2000)</option>
+                <option value="65536">64 KB (512Kbit) (0x10000)</option>
+                <option value="1568800">1532 KB (0x17F020)</option>
+                <option value="135168">132 KB (TK11 含校准) (0x21000)</option>
+                <option value="262144">256 KB (2Mbit) (0x40000)</option>
+                <option value="524288">512 KB (4Mbit) (0x80000)</option>
+                <option value="659456">644 KB (TK11 旧校准) (0xA1000)</option>
+              </select>
+            </div>
+            <button id="readEepromBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 3v12" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              读取 EEPROM
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="readEepromPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="readEepromFill"></div>
+              </div>
+            </div>
+            <p class="hint">下载完整 EEPROM 为 .bin 文件。</p>
+          </section>
+
+          <!-- 写入 EEPROM -->
+          <section class="panel">
+            <h2>写入 EEPROM</h2>
+            <p class="muted">将完整的 EEPROM 文件写入无线电。</p>
+            <div class="field-row">
+              <input type="file" id="writeEepromFile" accept=".bin" />
+            </div>
+            <button id="writeEepromBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              写入 EEPROM
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="writeEepromPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="writeEepromFill"></div>
+              </div>
+            </div>
+            <p class="hint">将整个 EEPROM 文件写入无线电。</p>
+          </section>
+          <!-- 开发者工具 - TK11 (开发模式显示) -->
+          <section class="panel dev-panel tk11-dev" id="devToolsTK11Backup" style="display: none; border: 2px solid #f59e0b;">
+            <h2 style="color: #f59e0b;">🔧 EEPROM 备份开发工具 (TK11)</h2>
+            <p class="muted">从 TK11 无线电读取自定义 EEPROM 范围。</p>
+            <div class="field-row" style="gap: 1rem; flex-wrap: wrap;">
+              <div class="field-group">
+                <label for="devBackupStartAddrTK11">起始地址</label>
+                <input type="text" id="devBackupStartAddrTK11" value="0x0000" placeholder="0x0000" style="width: 120px;">
+              </div>
+              <div class="field-group">
+                <label for="devBackupEndAddrTK11">结束地址</label>
+                <input type="text" id="devBackupEndAddrTK11" value="0x021000" placeholder="0x021000" style="width: 120px;">
+              </div>
+            </div>
+            <button id="devBackupBtnTK11" style="background: #f59e0b;">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 3v12" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              读取 EEPROM 范围
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="devBackupPctTK11">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="devBackupFillTK11"></div>
+              </div>
+            </div>
+            <p class="hint" style="color: #f59e0b;">⚠️ 开发者模式 - 谨慎使用！(TK11：最大约132KB含校准)</p>
+          </section>
+
+          <section class="panel dev-panel tk11-dev" id="devToolsTK11Restore" style="display: none; border: 2px solid #f59e0b;">
+            <h2 style="color: #f59e0b;">🔧 恢复 EEPROM 开发工具 (TK11)</h2>
+            <p class="muted">将自定义 EEPROM 范围写入 TK11 无线电。</p>
+            <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <div class="field-group">
+                <label for="devRestoreStartAddrTK11">起始地址</label>
+                <input type="text" id="devRestoreStartAddrTK11" value="0x0000" placeholder="0x0000" style="width: 120px;">
+              </div>
+            </div>
+            <div class="field-row">
+              <input type="file" id="devRestoreFileTK11" accept=".bin" />
+            </div>
+            <button id="devRestoreBtnTK11" style="background: #f59e0b;">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              写入 EEPROM 范围
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="devRestorePctTK11">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="devRestoreFillTK11"></div>
+              </div>
+            </div>
+            <p class="hint" style="color: #f59e0b;">⚠️ 开发者模式 - 从起始地址写入！(TK11)</p>
+          </section>
+
+          <!-- 开发者工具 - K5 (开发模式显示) -->
+          <section class="panel dev-panel k5-dev" id="devToolsK5Backup" style="display: none; border: 2px solid #f59e0b;">
+            <h2 style="color: #f59e0b;">🔧 EEPROM 备份开发工具 (K5)</h2>
+            <p class="muted">从 K5 无线电读取自定义 EEPROM 范围。</p>
+            <div class="field-row" style="gap: 1rem; flex-wrap: wrap;">
+              <div class="field-group">
+                <label for="devBackupStartAddrK5">起始地址</label>
+                <input type="text" id="devBackupStartAddrK5" value="0x0000" placeholder="0x0000" style="width: 120px;">
+              </div>
+              <div class="field-group">
+                <label for="devBackupEndAddrK5">结束地址</label>
+                <input type="text" id="devBackupEndAddrK5" value="0x2000" placeholder="0x2000" style="width: 120px;">
+              </div>
+            </div>
+            <button id="devBackupBtnK5" style="background: #f59e0b;">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 3v12" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              读取 EEPROM 范围
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="devBackupPctK5">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="devBackupFillK5"></div>
+              </div>
+            </div>
+            <p class="hint" style="color: #f59e0b;">⚠️ 开发者模式 - 谨慎使用！(K5：最大 512KB)</p>
+          </section>
+
+          <section class="panel dev-panel k5-dev" id="devToolsK5Restore" style="display: none; border: 2px solid #f59e0b;">
+            <h2 style="color: #f59e0b;">🔧 恢复 EEPROM 开发工具 (K5)</h2>
+            <p class="muted">将自定义 EEPROM 范围写入 K5 无线电。</p>
+            <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <div class="field-group">
+                <label for="devRestoreStartAddrK5">起始地址</label>
+                <input type="text" id="devRestoreStartAddrK5" value="0x0000" placeholder="0x0000" style="width: 120px;">
+              </div>
+            </div>
+            <div class="field-row">
+              <input type="file" id="devRestoreFileK5" accept=".bin" />
+            </div>
+            <button id="devRestoreBtnK5" style="background: #f59e0b;">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M12 21V9" />
+                  <path d="M7 14l5-5 5 5" />
+                  <path d="M4 4h16" />
+                </svg>
+              </span>
+              写入 EEPROM 范围
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="devRestorePctK5">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="devRestoreFillK5"></div>
+              </div>
+            </div>
+            <p class="hint" style="color: #f59e0b;">⚠️ 开发者模式 - 从起始地址写入！(K5)</p>
+          </section>
+        </section>
+
+
+
+        <!-- HEX 查看部分 -->
+        <h2 class="section-title collapsible collapsed" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('hidden');">HEX 查看器 <span class="collapse-icon">▼</span></h2>
+        <section class="panel hidden" id="hexViewPanel">
+          <p class="muted">从无线电或文件读取并查看 EEPROM 内存的十六进制格式。</p>
+          
+          <!-- 从无线电读取 -->
+          <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <div class="field-group">
+              <label for="hexStartAddr">起始地址</label>
+              <input type="text" id="hexStartAddr" value="0x0000" placeholder="0x0000" style="width: 100px;">
+            </div>
+            <div class="field-group">
+              <label for="hexLength">长度</label>
+              <select id="hexLength">
+                <option value="8192" selected>8 KB (64Kbit) (0x2000)</option>
+                <option value="65536">64 KB (512Kbit) (0x10000)</option>
+                <option value="131072">128 KB (1Mbit) (0x20000)</option>
+                <option value="262144">256 KB (2Mbit) (0x40000)</option>
+                <option value="524288">512 KB (4Mbit) (0x80000)</option>
+              </select>
+            </div>
+            <div class="field-group" style="align-self: flex-end;">
+              <button id="hexReadBtn" class="primary">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                从无线电读取
+              </button>
+            </div>
+          </div>
+          
+          <!-- 从文件加载 -->
+          <div class="field-row" style="gap: 1rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <div class="field-group">
+              <label for="hexFileInput">加载 .bin 文件</label>
+              <input type="file" id="hexFileInput" accept=".bin,.eeprom,.dat" style="max-width: 250px;">
+            </div>
+            <div class="field-group">
+              <label for="hexFileOffset">查看偏移</label>
+              <input type="text" id="hexFileOffset" value="0x0000" placeholder="0x0000" style="width: 100px;">
+            </div>
+            <div class="field-group">
+              <label for="hexFileLength">查看长度</label>
+              <select id="hexFileLength">
+                <option value="0">整个文件</option>
+                <option value="8192">8 KB (0x2000)</option>
+                <option value="65536">64 KB (0x10000)</option>
+                <option value="131072">128 KB (0x20000)</option>
+                <option value="262144">256 KB (0x40000)</option>
+                <option value="524288">512 KB (0x80000)</option>
+              </select>
+            </div>
+          </div>
+          <div class="progress" style="margin: 1rem 0;">
+            <div class="progress-label">
+              <span id="hexStatus">就绪</span>
+              <span id="hexPct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="hexFill"></div>
+            </div>
+          </div>
+          <div id="hexOutput" class="hex-view" style="font-family: 'Courier New', monospace; font-size: 12px; background: var(--surface-2); border-radius: 8px; padding: 1rem; overflow-x: auto; white-space: pre; max-height: 400px; overflow-y: auto; display: none;"></div>
+
+
+          <!-- 开发者模式 HEX 查看工具 -->
+          <div style="border-top: 2px solid #f59e0b; margin-top: 2rem; padding-top: 1rem;">
+            
+            <!-- HEX 查看开发工具 - TK11 (开发模式显示) -->
+            <h3 class="section-title collapsible collapsed dev-panel tk11-dev" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('hidden');" style="color: #f59e0b; display: none; cursor: pointer; user-select: none;">🔧 HEX 查看开发工具 (TK11) <span class="collapse-icon">▼</span></h3>
+            <section class="panel dev-panel tk11-dev hidden" id="hexViewDevTK11" style="display: none; border: 2px solid #f59e0b; margin-left: 1rem;">
+                <p class="muted">并排比较两个文件或文件与无线电内存。</p>
+                
+                <!-- 比较选项 -->
+                <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                  <div class="field-group">
+                    <label for="hexDevCompareModeTK11">比较模式</label>
+                    <select id="hexDevCompareModeTK11">
+                      <option value="files" selected>两个文件</option>
+                      <option value="radio">文件 vs 无线电</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="hexDevStartAddrTK11">起始地址 (可选)</label>
+                    <input type="text" id="hexDevStartAddrTK11" value="" placeholder="0x0000" style="width: 120px;">
+                  </div>
+                  <div class="field-group">
+                    <label for="hexDevEndAddrTK11">结束地址 (可选)</label>
+                    <input type="text" id="hexDevEndAddrTK11" value="" placeholder="自动" style="width: 120px;">
+                  </div>
+                </div>
+                
+                <!-- 文件输入 -->
+                <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; padding: 1rem; background: var(--surface-2); border-radius: 8px;">
+                  <div class="field-group" style="flex: 1;">
+                    <label for="hexDevFile1TK11">📁 文件 1 (左侧)</label>
+                    <input type="file" id="hexDevFile1TK11" accept=".bin,.eeprom,.dat">
+                  </div>
+                  <div class="field-group hexDevFile2GroupTK11" style="flex: 1;">
+                    <label for="hexDevFile2TK11">📁 文件 2 (右侧)</label>
+                    <input type="file" id="hexDevFile2TK11" accept=".bin,.eeprom,.dat">
+                  </div>
+                </div>
+                
+                <!-- 比较按钮 -->
+                <div class="field-row" style="gap: 1rem; margin-bottom: 1rem;">
+                  <button id="hexDevCompareBtnTK11" style="background: #f59e0b;">
+                    <span class="btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                        <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path>
+                        <path d="M15 3v4a2 2 0 0 0 2 2h4"></path>
+                      </svg>
+                    </span>
+                    比较
+                  </button>
+                  <button id="hexDevClearBtnTK11" style="background: #6b7280;">
+                    清除
+                  </button>
+                </div>
+                
+                <!-- 进度 -->
+                <div class="progress" id="hexDevProgressTK11" style="display: none;">
+                  <div class="progress-label">
+                    <span>从无线电读取中...</span>
+                    <span id="hexDevPctTK11">0%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" id="hexDevFillTK11"></div>
+                  </div>
+                </div>
+                
+                <!-- 并排比较输出 -->
+                <div id="hexDevOutputTK11" style="display: none;">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                      <h4 style="color: #4ade80; margin-bottom: 0.5rem;">📄 <span id="hexDevFile1NameTK11">文件 1</span></h4>
+                      <div id="hexDevLeft_TK11" class="hex-view" style="font-family: 'Courier New', monospace; font-size: 11px; background: var(--surface-2); border-radius: 8px; padding: 0.5rem; overflow-x: auto; white-space: pre; max-height: 350px; overflow-y: auto;"></div>
+                    </div>
+                    <div>
+                      <h4 style="color: #60a5fa; margin-bottom: 0.5rem;">📄 <span id="hexDevFile2NameTK11">文件 2 / 无线电</span></h4>
+                      <div id="hexDevRight_TK11" class="hex-view" style="font-family: 'Courier New', monospace; font-size: 11px; background: var(--surface-2); border-radius: 8px; padding: 0.5rem; overflow-x: auto; white-space: pre; max-height: 350px; overflow-y: auto;"></div>
+                    </div>
+                  </div>
+                  
+                  <!-- 差异控制台 -->
+                  <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <h4 style="color: #f59e0b; margin-bottom: 0.5rem;">📋 差异控制台</h4>
+                    <div id="hexDevConsoleTK11" style="font-family: 'Courier New', monospace; font-size: 11px; background: #1a1a2e; color: #a2d2ff; border-radius: 8px; padding: 1rem; max-height: 200px; overflow-y: auto; white-space: pre-wrap;"></div>
+                  </div>
+                </div>
+                
+                <p class="hint" style="color: #f59e0b; margin-top: 1rem;">⚠️ 开发者模式 - 差异以红色高亮显示</p>
+              </section>
+
+
+            <!-- HEX 查看开发工具 - K5 (开发模式显示) -->
+            <h3 class="section-title collapsible collapsed dev-panel k5-dev" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('hidden');" style="color: #f59e0b; display: none; cursor: pointer; user-select: none; margin-top: 1.5rem;">🔧 HEX 查看开发工具 (K5) <span class="collapse-icon">▼</span></h3>
+            <section class="panel dev-panel k5-dev hidden" id="hexViewDevK5" style="display: none; border: 2px solid #f59e0b; margin-left: 1rem;">
+                <p class="muted">并排比较两个文件或文件与无线电内存。</p>
+                
+                <!-- 比较选项 -->
+                <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                  <div class="field-group">
+                    <label for="hexDevCompareModeK5">比较模式</label>
+                    <select id="hexDevCompareModeK5">
+                      <option value="files" selected>两个文件</option>
+                      <option value="radio">文件 vs 无线电</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="hexDevStartAddrK5">起始地址 (可选)</label>
+                    <input type="text" id="hexDevStartAddrK5" value="" placeholder="0x0000" style="width: 120px;">
+                  </div>
+                  <div class="field-group">
+                    <label for="hexDevEndAddrK5">结束地址 (可选)</label>
+                    <input type="text" id="hexDevEndAddrK5" value="" placeholder="自动" style="width: 120px;">
+                  </div>
+                </div>
+                
+                <!-- 文件输入 -->
+                <div class="field-row" style="gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; padding: 1rem; background: var(--surface-2); border-radius: 8px;">
+                  <div class="field-group" style="flex: 1;">
+                    <label for="hexDevFile1K5">📁 文件 1 (左侧)</label>
+                    <input type="file" id="hexDevFile1K5" accept=".bin,.eeprom,.dat">
+                  </div>
+                  <div class="field-group hexDevFile2GroupK5" style="flex: 1;">
+                    <label for="hexDevFile2K5">📁 文件 2 (右侧)</label>
+                    <input type="file" id="hexDevFile2K5" accept=".bin,.eeprom,.dat">
+                  </div>
+                </div>
+                
+                <!-- 比较按钮 -->
+                <div class="field-row" style="gap: 1rem; margin-bottom: 1rem;">
+                  <button id="hexDevCompareBtnK5" style="background: #f59e0b;">
+                    <span class="btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                        <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path>
+                        <path d="M15 3v4a2 2 0 0 0 2 2h4"></path>
+                      </svg>
+                    </span>
+                    比较
+                  </button>
+                  <button id="hexDevClearBtnK5" style="background: #6b7280;">
+                    清除
+                  </button>
+                </div>
+                
+                <!-- 进度 -->
+                <div class="progress" id="hexDevProgressK5" style="display: none;">
+                  <div class="progress-label">
+                    <span>从无线电读取中...</span>
+                    <span id="hexDevPctK5">0%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" id="hexDevFillK5"></div>
+                  </div>
+                </div>
+                
+                <!-- 并排比较输出 -->
+                <div id="hexDevOutputK5" style="display: none;">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                      <h4 style="color: #4ade80; margin-bottom: 0.5rem;">📄 <span id="hexDevFile1NameK5">文件 1</span></h4>
+                      <div id="hexDevLeft_K5" class="hex-view" style="font-family: 'Courier New', monospace; font-size: 11px; background: var(--surface-2); border-radius: 8px; padding: 0.5rem; overflow-x: auto; white-space: pre; max-height: 350px; overflow-y: auto;"></div>
+                    </div>
+                    <div>
+                      <h4 style="color: #60a5fa; margin-bottom: 0.5rem;">📄 <span id="hexDevFile2NameK5">文件 2 / 无线电</span></h4>
+                      <div id="hexDevRight_K5" class="hex-view" style="font-family: 'Courier New', monospace; font-size: 11px; background: var(--surface-2); border-radius: 8px; padding: 0.5rem; overflow-x: auto; white-space: pre; max-height: 350px; overflow-y: auto;"></div>
+                    </div>
+                  </div>
+                  
+                  <!-- 差异控制台 -->
+                  <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <h4 style="color: #f59e0b; margin-bottom: 0.5rem;">📋 差异控制台</h4>
+                    <div id="hexDevConsoleK5" style="font-family: 'Courier New', monospace; font-size: 11px; background: #1a1a2e; color: #a2d2ff; border-radius: 8px; padding: 1rem; max-height: 200px; overflow-y: auto; white-space: pre-wrap;"></div>
+                  </div>
+                </div>
+                
+                <p class="hint" style="color: #f59e0b; margin-top: 1rem;">⚠️ 开发者模式 - 差异以红色高亮显示</p>
+              </section>
+          </div>
+        </section>
+
+        
+        
+
+<div id="log" class="log-area"></div>
+      </section>
+
+      <!-- 频道编辑器页面 -->
+      <section class="page" id="channels" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow" id="channelsEyebrow">频道工具</p>
+            <h1>频道编辑器</h1>
+            <p class="subtitle">读取、编辑和写入频道到无线电。</p>
+            <div class="k5-only" style="margin-top: 0.75rem;">
+              <label for="channelProfileSelect" style="font-size: 0.85rem; color: var(--muted); margin-right: 0.5rem;">频道配置文件:</label>
+              <select id="channelProfileSelect" style="padding: 0.4rem 0.8rem; border-radius: 6px; background: var(--card); color: var(--text); border: 1px solid var(--border); font-size: 0.85rem;">
+                <option value="default200">默认 200 个频道</option>
+                <option value="f4hwn_v43">F4HWN v4.3 (200 个频道)</option>
+                <option value="ijv_vx3">IJV_vX3xx (999 个频道)</option>
+              </select>
+            </div>
+            <p class="subtitle muted tk11-only" style="font-size: 0.9rem; margin-top: 0.5rem; display: none;">TK11: 999 个频道</p>
+          </div>
+          <div class="status-card status-split">
+            <div class="status-main">
+              <div class="status-top">
+                <span class="status-dot" id="channelsStatusDot" data-status="disconnected"></span>
+                <span id="channelsStatusLabel">未连接</span>
+              </div>
+              <p id="channelsFirmware" class="muted">-</p>
+              <div class="status-actions">
+                <button id="readChannelsBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M3 12h4l3-9 4 18 3-9h4" />
+                    </svg>
+                  </span>
+                  读取频道
+                </button>
+                <button id="writeChannelsBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M12 3v12" />
+                      <path d="M17 8l-5 5-5-5" />
+                      <path d="M5 21h14" />
+                    </svg>
+                  </span>
+                  写入频道
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="channelSearch" placeholder="搜索频道..." class="search-input" />
+            <button id="exportCsvBtn" class="secondary" title="导出为 CSV">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </span>
+              导出 CSV
+            </button>
+            <button id="importCsvBtn" class="secondary" title="从 CSV 导入">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </span>
+              导入 CSV
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <div class="view-toggle">
+              <button id="viewPagesBtn" class="active">分页</button>
+              <button id="viewAllBtn">全部</button>
+            </div>
+<div id="paginationControls" class="pagination-controls">
+              <span id="pageInfo" class="page-info">1-50 / 200</span>
+              <button id="prevPageBtn" class="pagination-btn" title="上一页">←</button>
+              <div id="pageLinks" class="pagination"></div>
+              <button id="nextPageBtn" class="pagination-btn" title="下一页">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="channel-status">
+          <span id="channelStatus">空闲。</span>
+          <div class="progress" id="channelProgress">
+            <div class="progress-label">
+              <span>进度&nbsp;</span>
+              <span id="channelPct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="channelFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="channelTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>名称</th>
+                <th>接收频率</th>
+                <th>发射频率</th>
+                <th>调制</th>
+                <th>带宽</th>
+                <th>功率</th>
+                <th>接收亚音</th>
+                <th>发射亚音</th>
+                <th>步进</th>
+                <th>扰频</th>
+                <th>列表</th>
+              </tr>
+            </thead>
+            <tbody id="channelBody"></tbody>
+          </table>
+        </div>
+
+        <div class="progress" style="margin-top: 1rem;">
+          <div class="progress-label">
+            <span id="channelsStatus">空闲</span>
+            <span id="channelsPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="channelsFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 基本设置页面 -->
+      <section class="page" id="settings" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow">设置工具</p>
+            <h1>基本设置编辑器</h1>
+            <p class="subtitle">从无线电读取和写入设置。</p>
+            <p class="warning" style="color: #f59e0b; font-weight: 600; margin-top: 0.5rem;">⚠️ 开发中。请勿使用。</p>
+          </div>
+          <div class="status-card status-split">
+            <div class="status-main">
+              <div class="status-top">
+                <span class="status-dot" id="settingsStatusDot" data-status="disconnected"></span>
+                <span id="settingsStatusLabel">未连接</span>
+              </div>
+              <p id="settingsFirmware" class="muted">-</p>
+              <div class="status-actions">
+                <button id="readSettingsBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M3 12h4l3-9 4 18 3-9h4" />
+                    </svg>
+                  </span>
+                  读取设置
+                </button>
+                <button id="writeSettingsBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M12 3v12" />
+                      <path d="M17 8l-5 5-5-5" />
+                      <path d="M5 21h14" />
+                    </svg>
+                  </span>
+                  写入设置
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- 设置选项卡 -->
+        <div class="settings-tabs-container" style="margin-bottom: 1.5rem;">
+          <div class="settings-tabs">
+            <button class="tab-btn active" data-tab="firmware-profile">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              固件配置文件 (开发中。请勿使用。)
+            </button>
+            <button class="tab-btn" data-tab="dtmf-contacts">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"></path>
+              </svg>
+              DTMF 联系人
+            </button>
+            <button class="tab-btn" data-tab="radio-fm">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="10 8 16 12 10 16 10 8"></polygon>
+              </svg>
+              FM 收音机
+            </button>
+          </div>
+          
+          <!-- 选项卡 1: 固件配置文件 -->
+          <div class="tab-content active" id="tab-firmware-profile">
+            <h3>固件配置文件</h3>
+            <p class="muted">选择用于设置的固件配置文件。</p>
+            <div class="field-group" style="max-width: 300px; margin-top: 1rem;">
+              <label for="firmwareProfile">配置文件</label>
+              <select id="firmwareProfile">
+                <!-- 选项由 JavaScript 填充 -->
+              </select>
+            </div>
+          </div>
+          
+          <!-- 选项卡 2: DTMF 联系人 -->
+          <div class="tab-content" id="tab-dtmf-contacts">
+            <h3>DTMF 联系人</h3>
+            <p class="muted">管理存储在无线电中的 DTMF 联系人 (EEPROM: 0x1C00 - 0x1D00)。</p>
+            
+            <div class="dtmf-actions">
+              <button id="dtmfReadBtn" class="primary">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                读取 DTMF
+              </button>
+              <button id="dtmfWriteBtn">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </span>
+                写入 DTMF
+              </button>
+              <button id="dtmfClearAllBtn" class="ghost">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </span>
+                全部清除
+              </button>
+            </div>
+            
+            <table class="dtmf-table">
+              <thead>
+                <tr>
+                  <th class="index-col">#</th>
+                  <th>名称 (8 字符)</th>
+                  <th>DTMF ID (0-9, A-D, *, #)</th>
+                  <th style="width: 60px;"></th>
+                </tr>
+              </thead>
+              <tbody id="dtmfTableBody">
+                <!-- DTMF 行将由 JavaScript 生成 -->
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- 选项卡 3: FM 收音机频率 -->
+          <div class="tab-content" id="tab-radio-fm">
+            <h3>收音机 (FM 频率)</h3>
+            <p class="muted">快速频率存储槽 (EEPROM: 0x0E40 - 0x0E68)。</p>
+            
+            <div class="radio-actions">
+              <button id="radioReadBtn" class="primary">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                读取收音机
+              </button>
+              <button id="radioWriteBtn">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </span>
+                写入收音机
+              </button>
+              <button id="radioClearAllBtn" class="ghost">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </span>
+                全部清除
+              </button>
+            </div>
+            
+            <table class="radio-table">
+              <thead>
+                <tr>
+                  <th class="index-col">#</th>
+                  <th>接收频率 (MHz)</th>
+                  <th style="width: 60px;"></th>
+                </tr>
+              </thead>
+              <tbody id="radioTableBody">
+                <!-- FM 收音机行将由 JavaScript 生成 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="progress">
+          <div class="progress-label">
+            <span id="settingsStatus">空闲</span>
+            <span id="settingsPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="settingsFill"></div>
+          </div>
+        </div>
+
+        <div id="settingsPanel" class="settings-table is-locked">
+          <!-- 特定配置文件的设置将动态插入此处 -->
+          <div id="profileSettings">
+            <p class="muted">选择固件配置文件并点击"读取设置"以从无线电加载设置。</p>
+          </div>
+        </div>
+
+        <!-- 设置模态框 -->
+        <div id="settingsModal" class="modal" aria-hidden="true">
+          <div class="modal-content">
+            <h3 id="settingsModalTitle">处理中</h3>
+            <p id="settingsModalMessage">请保持无线电连接。</p>
+            <div class="progress">
+              <div class="progress-bar">
+                <div class="progress-fill" id="settingsModalFill"></div>
+              </div>
+              <div class="progress-label">
+                <span id="settingsModalPct">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- TK11 设置页面                           -->
+      <!-- ============================================ -->
+      <section class="page tk11-only" id="tk11-settings" data-page style="display: none;">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">TK11 设置</p>
+            <h1>TK11 设置</h1>
+            <p class="subtitle">配置 TK11 无线电设置。</p>
+            
+          </div>
+        </header>
+
+        <!-- 状态卡片 -->
+        <div class="status-card status-split tk11-status-card">
+          <div class="status-main">
+            <div class="status-top">
+              <span class="status-dot" id="tk11SettingsStatusDot" data-status="disconnected"></span>
+              <span id="tk11SettingsStatusLabel">未连接</span>
+            </div>
+            <p id="tk11SettingsFirmware" class="muted">-</p>
+            <div class="status-actions">
+              <button id="tk11ReadAllSettingsBtn" class="primary" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                读取所有设置
+              </button>
+              <button id="tk11WriteAllSettingsBtn" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </span>
+                写入所有设置
+              </button>
+            </div>
+          </div>
+          <div class="progress-bar" style="margin-top: 0.5rem;">
+            <div class="progress-fill" id="tk11SettingsFill"></div>
+          </div>
+        </div>
+
+        <section class="panel">
+          <!-- TK11 设置选项卡 -->
+          <div class="settings-tabs-container tk11-settings-tabs" style="margin-bottom: 1.5rem;">
+                        <div class="settings-tabs">
+              <button class="tab-btn active" data-tab="tk11-general">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06" />
+                </svg>
+                常规
+              </button>
+              <button class="tab-btn" data-tab="tk11-buttons">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <rect x="3" y="8" width="18" height="8" rx="2"></rect>
+                  <circle cx="8" cy="12" r="1"></circle>
+                  <circle cx="16" cy="12" r="1"></circle>
+                </svg>
+                按键
+              </button>
+              <button class="tab-btn" data-tab="tk11-startup">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                启动
+              </button>
+              <button class="tab-btn" data-tab="tk11-channel">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M2 12h4l3 9 4-18 3 9h4"></path>
+                </svg>
+                频道
+              </button>
+              <button class="tab-btn" data-tab="tk11-match">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M2 12h4l3-9 4 18 3-9h4"></path>
+                </svg>
+                频率匹配
+              </button>
+              <button class="tab-btn" data-tab="tk11-noaa">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 6v6l4 2"></path>
+                </svg>
+                NOAA
+              </button>
+              <button class="tab-btn" data-tab="tk11-dtmf">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"></path>
+                </svg>
+                DTMF
+              </button>
+              <button class="tab-btn" data-tab="tk11-5tone">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                5TONE
+              </button>
+              <button class="tab-btn" data-tab="tk11-fm">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
+                FM 收音机
+              </button>
+            </div>
+            
+            <!-- 选项卡 1: 常规 -->
+            <div class="tab-content active" id="tab-tk11-general">
+              <h3>常规设置</h3>
+              <p class="muted">配置常规无线电参数。</p>
+              
+              <div class="tk11-settings-actions" style="margin: 1rem 0;">
+                <button id="tk11GeneralReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取
+                </button>
+                <button id="tk11GeneralWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入
+                </button>
+              </div>
+              
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11TOT">TOT (分钟)</label>
+                  <select id="tk11TOT">
+                    <option value="0">关闭</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11VOX">VOX</label>
+                  <select id="tk11VOX">
+                    <option value="0">关闭</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Mic">麦克风</label>
+                  <select id="tk11Mic">
+                    <option value="0">1</option>
+                    <option value="1">2</option>
+                    <option value="2">3</option>
+                    <option value="3">4</option>
+                    <option value="4">5</option>
+                    <option value="5">6</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Backlight">背光</label>
+                  <select id="tk11Backlight">
+                    <option value="0">关闭</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">10</option>
+                    <option value="7">15</option>
+                    <option value="8">20</option>
+                    <option value="9">25</option>
+                    <option value="10">30</option>
+                    <option value="11">常亮</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Brightness">亮度 (8-200)</label>
+                  <input type="number" id="tk11Brightness" min="8" max="200" value="100">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11ScanMode">扫描模式</label>
+                  <select id="tk11ScanMode">
+                    <option value="0">TO</option>
+                    <option value="1">CO</option>
+                    <option value="2">SE</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11PowerOnMode">开机模式</label>
+                  <select id="tk11PowerOnMode">
+                    <option value="0">关闭</option>
+                    <option value="1">1:1</option>
+                    <option value="2">1:2</option>
+                    <option value="3">1:3</option>
+                    <option value="4">1:4</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Alarm">警报</label>
+                  <select id="tk11Alarm">
+                    <option value="0">本地警报</option>
+                    <option value="1">远程警报</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Respond">响应</label>
+                  <select id="tk11Respond">
+                    <option value="0">关闭</option>
+                    <option value="1">提醒</option>
+                    <option value="2">回复</option>
+                    <option value="3">提醒和回复</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11CWPitch">CW 音调频率 (400-1500)</label>
+                  <input type="number" id="tk11CWPitch" min="400" max="1500" step="10" value="700">
+                </div>
+              </div>
+              
+              <div class="tk11-checkboxes" style="margin-top: 1.5rem;">
+                <h4 style="margin-bottom: 0.75rem;">选项</h4>
+                <div class="checkbox-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem;">
+                  <label class="checkbox-label"><input type="checkbox" id="tk11Beep"> 蜂鸣音</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11Voice"> 语音</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11SBar"> S-条</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11KillCode"> 终止码</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11SideTone"> 侧音</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11MwSwAGC"> MwSw AGC</label>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 选项卡 2: 按键 -->
+            <div class="tab-content" id="tab-tk11-buttons">
+              <h3>按键设置</h3>
+              <p class="muted">配置侧键动作和按键锁定行为。</p>
+              
+              <div class="tk11-settings-actions" style="margin: 1rem 0;">
+                <button id="tk11ButtonsReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取
+                </button>
+                <button id="tk11ButtonsWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入
+                </button>
+              </div>
+              
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11SideKey1Short">侧键 1 短按</label>
+                  <select id="tk11SideKey1Short">
+                    <option value="0">无</option>
+                    <option value="1">手电筒</option>
+                    <option value="2">功率选择</option>
+                    <option value="3">监听</option>
+                    <option value="4">扫描</option>
+                    <option value="5">VOX</option>
+                    <option value="6">警报</option>
+                    <option value="7">FM 收音机</option>
+                    <option value="8">1750 MHz</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11SideKey1Long">侧键 1 长按</label>
+                  <select id="tk11SideKey1Long">
+                    <option value="0">无</option>
+                    <option value="1">手电筒</option>
+                    <option value="2">功率选择</option>
+                    <option value="3">监听</option>
+                    <option value="4">扫描</option>
+                    <option value="5">VOX</option>
+                    <option value="6">警报</option>
+                    <option value="7">FM 收音机</option>
+                    <option value="8">1750 MHz</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11SideKey2Short">侧键 2 短按</label>
+                  <select id="tk11SideKey2Short">
+                    <option value="0">无</option>
+                    <option value="1">手电筒</option>
+                    <option value="2">功率选择</option>
+                    <option value="3">监听</option>
+                    <option value="4">扫描</option>
+                    <option value="5">VOX</option>
+                    <option value="6">警报</option>
+                    <option value="7">FM 收音机</option>
+                    <option value="8">1750 MHz</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11SideKey2Long">侧键 2 长按</label>
+                  <select id="tk11SideKey2Long">
+                    <option value="0">无</option>
+                    <option value="1">手电筒</option>
+                    <option value="2">功率选择</option>
+                    <option value="3">监听</option>
+                    <option value="4">扫描</option>
+                    <option value="5">VOX</option>
+                    <option value="6">警报</option>
+                    <option value="7">FM 收音机</option>
+                    <option value="8">1750 MHz</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11KeyLock">按键锁定</label>
+                  <select id="tk11KeyLock">
+                    <option value="0">未锁定</option>
+                    <option value="1">已锁定</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label class="checkbox-label" style="margin-top: 1.5rem;">
+                    <input type="checkbox" id="tk11AutoLock"> 自动锁定
+                  </label>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 选项卡 3: 启动 -->
+            <div class="tab-content" id="tab-tk11-startup">
+              <h3>启动设置</h3>
+              <p class="muted">配置启动屏幕和显示选项。</p>
+              
+              <div class="tk11-settings-actions" style="margin: 1rem 0;">
+                <button id="tk11StartupReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取
+                </button>
+                <button id="tk11StartupWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入
+                </button>
+              </div>
+              
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11DeviceName">设备名称 (最多 12 字符)</label>
+                  <input type="text" id="tk11DeviceName" maxlength="12" placeholder="TK11">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11StartString1">启动字符串 1 (最多 15 字符)</label>
+                  <input type="text" id="tk11StartString1" maxlength="15" placeholder="">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11StartString2">启动字符串 2 (最多 15 字符)</label>
+                  <input type="text" id="tk11StartString2" maxlength="15" placeholder="">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11BootScreen">启动屏幕</label>
+                  <select id="tk11BootScreen">
+                    <option value="0">全屏</option>
+                    <option value="1">欢迎</option>
+                    <option value="2">电池电压</option>
+                    <option value="3">图片</option>
+                    <option value="4">无</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11ADisplay">A 显示</label>
+                  <select id="tk11ADisplay">
+                    <option value="0">A-F01</option>
+                    <option value="1">A-F02</option>
+                    <option value="2">A-F03</option>
+                    <option value="3">A-F04</option>
+                    <option value="4">A-F05</option>
+                    <option value="5">A-F06</option>
+                    <option value="6">A-F07</option>
+                    <option value="7">A-F08</option>
+                    <option value="8">A-F09</option>
+                    <option value="9">A-F10</option>
+                    <option value="10">A-F11</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11BDisplay">B 显示</label>
+                  <select id="tk11BDisplay">
+                    <option value="0">B-F01</option>
+                    <option value="1">B-F02</option>
+                    <option value="2">B-F03</option>
+                    <option value="3">B-F04</option>
+                    <option value="4">B-F05</option>
+                    <option value="5">B-F06</option>
+                    <option value="6">B-F07</option>
+                    <option value="7">B-F08</option>
+                    <option value="8">B-F09</option>
+                    <option value="9">B-F10</option>
+                    <option value="10">B-F11</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 选项卡 4: 频道 -->
+            <div class="tab-content" id="tab-tk11-channel">
+              <h3>频道设置</h3>
+              <p class="muted">配置频道和音频参数。</p>
+              
+              <div class="tk11-settings-actions" style="margin: 1rem 0;">
+                <button id="tk11ChannelReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取
+                </button>
+                <button id="tk11ChannelWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入
+                </button>
+              </div>
+              
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11MainChannel">主频道</label>
+                  <select id="tk11MainChannel">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11VolumeA">音量接收平衡 A</label>
+                  <select id="tk11VolumeA">
+                    <option value="0">0%</option>
+                    <option value="1">33%</option>
+                    <option value="2">66%</option>
+                    <option value="3">100%</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11VolumeB">音量接收平衡 B</label>
+                  <select id="tk11VolumeB">
+                    <option value="0">0%</option>
+                    <option value="1">33%</option>
+                    <option value="2">66%</option>
+                    <option value="3">100%</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11ChannelDisplayMode">频道显示模式</label>
+                  <select id="tk11ChannelDisplayMode">
+                    <option value="0">频率</option>
+                    <option value="1">ID</option>
+                    <option value="2">名称</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11RepeaterTail">中继尾音</label>
+                  <select id="tk11RepeaterTail">
+                    <option value="0">关闭</option>
+                    <option value="1">100</option>
+                    <option value="2">200</option>
+                    <option value="3">300</option>
+                    <option value="4">400</option>
+                    <option value="5">500</option>
+                    <option value="6">600</option>
+                    <option value="7">700</option>
+                    <option value="8">800</option>
+                    <option value="9">900</option>
+                    <option value="10">1000</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11RemindEOT">通话结束提醒</label>
+                  <select id="tk11RemindEOT">
+                    <option value="0">关闭</option>
+                    <option value="1">蜂鸣音</option>
+                    <option value="2">MDC</option>
+                    <option value="3">用户1</option>
+                    <option value="4">用户2</option>
+                    <option value="5">用户3</option>
+                    <option value="6">用户4</option>
+                    <option value="7">用户5</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Denoise">降噪</label>
+                  <select id="tk11Denoise">
+                    <option value="0">关闭</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                  </select>
+                  <input type="hidden" id="tk11DenoiseLvl" value="0">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11Transpositional">移频</label>
+                  <select id="tk11Transpositional">
+                    <option value="0">关闭</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                  </select>
+                  <input type="hidden" id="tk11TranspositionalLvl" value="0">
+                </div>
+              </div>
+              
+              <div class="tk11-checkboxes" style="margin-top: 1.5rem;">
+                <h4 style="margin-bottom: 0.75rem;">选项</h4>
+                <div class="checkbox-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem;">
+                  <label class="checkbox-label"><input type="checkbox" id="tk11VFOMode"> VFO 模式</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11TailTone"> 尾音</label>
+                  <label class="checkbox-label"><input type="checkbox" id="tk11DualReceive"> 双接收</label>
+                </div>
+              </div>
+            </div>
+                        
+            <!-- 选项卡 5: 频率匹配 -->
+            <div class="tab-content" id="tab-tk11-match">
+              <h3>频率匹配设置</h3>
+              <p class="muted">配置频率匹配参数。</p>
+              
+              <div class="tk11-settings-actions" style="margin: 1rem 0;">
+                <button id="tk11MatchReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取
+                </button>
+                <button id="tk11MatchWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入
+                </button>
+              </div>
+              
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11FreqMeterTOT">频率计 TOT (8-32秒)</label>
+                  <input type="number" id="tk11FreqMeterTOT" min="8" max="32" value="16">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11FreqMeterMode">频率计模式</label>
+                  <select id="tk11FreqMeterMode">
+                    <option value="0">普通</option>
+                    <option value="1">专家模式</option>
+                    <option value="2">自动学习模式</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11MatchDCS">DCS</label>
+                  <select id="tk11MatchDCS">
+                    <option value="0">23位</option>
+                    <option value="1">24位</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11MatchThreshold">QT 阈值 (10-200)</label>
+                  <input type="number" id="tk11MatchThreshold" min="10" max="200" value="100">
+                </div>
+              </div>
+            </div>
+            
+            <!-- 选项卡 6: NOAA -->
+            <div class="tab-content" id="tab-tk11-noaa">
+              <h3>NOAA 设置</h3>
+              <p class="muted">配置 NOAA 天气警报设置。</p>
+              
+              <div class="tk11-settings-actions" style="margin: 1rem 0;">
+                <button id="tk11NOAAReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取
+                </button>
+                <button id="tk11NOAAWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入
+                </button>
+              </div>
+              
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11NOAASameDecode">NOAA SAME 解码</label>
+                  <select id="tk11NOAASameDecode">
+                    <option value="0">空</option>
+                    <option value="1">1050Hz</option>
+                    <option value="2">SAME 解码</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11NOAASameEvent">NOAA SAME 事件</label>
+                  <select id="tk11NOAASameEvent">
+                    <option value="0">默认</option>
+                    <option value="1">全部开启</option>
+                    <option value="2">全部关闭</option>
+                    <option value="3">用户</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11NOAASameAddress">NOAA SAME 地址</label>
+                  <select id="tk11NOAASameAddress">
+                    <option value="0">单地址</option>
+                    <option value="1">多地址</option>
+                    <option value="2">任意地址</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11NOAASQ">NOAA 静噪 (0-9)</label>
+                  <input type="number" id="tk11NOAASQ" min="0" max="9" value="0">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11NOAAScan">NOAA 搜索</label>
+                  <select id="tk11NOAAScan">
+                    <option value="0">手动</option>
+                    <option value="1">自动</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 选项卡 7: DTMF 设置 -->
+            <div class="tab-content" id="tab-tk11-dtmf">
+              <h3>DTMF 设置</h3>
+              <p class="muted">配置 DTMF 信令参数和联系人 (EEPROM: 0x1A000)。</p>
+              
+              <div class="dtmf-actions">
+                <button id="tk11DTMFReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取 DTMF
+                </button>
+                <button id="tk11DTMFWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入 DTMF
+                </button>
+              </div>
+              
+              <!-- DTMF 设置网格 -->
+              <h4 style="margin-top: 1.5rem; margin-bottom: 1rem;">DTMF 参数</h4>
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk11DTMFLocalCode">本地码 (3 位数字)</label>
+                  <input type="text" id="tk11DTMFLocalCode" maxlength="3" placeholder="000" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFKillCode">终止码 (5 位数字)</label>
+                  <input type="text" id="tk11DTMFKillCode" maxlength="5" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFReviveCode">恢复码 (5 位数字)</label>
+                  <input type="text" id="tk11DTMFReviveCode" maxlength="5" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFSeparateCode">分隔码</label>
+                  <select id="tk11DTMFSeparateCode">
+                    <option value="0">空</option>
+                    <option value="1">A</option>
+                    <option value="2">B</option>
+                    <option value="3">C</option>
+                    <option value="4">D</option>
+                    <option value="5">*</option>
+                    <option value="6">#</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFGroupCode">组码</label>
+                  <select id="tk11DTMFGroupCode">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                    <option value="3">D</option>
+                    <option value="4">*</option>
+                    <option value="5">#</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFAutoResetTime">自动重置时间 (5-60秒)</label>
+                  <input type="number" id="tk11DTMFAutoResetTime" min="5" max="60" value="10">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFUpCode">上行码 (14 字符)</label>
+                  <input type="text" id="tk11DTMFUpCode" maxlength="14" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFDownCode">下行码 (14 字符)</label>
+                  <input type="text" id="tk11DTMFDownCode" maxlength="14" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFPreLoadTime">预加载时间 (毫秒)</label>
+                  <select id="tk11DTMFPreLoadTime">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFFirstCodePersist">首码保持时间 (毫秒)</label>
+                  <select id="tk11DTMFFirstCodePersist">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFCodePersist">码保持时间 (毫秒)</label>
+                  <select id="tk11DTMFCodePersist">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFCodeContinue">码持续时间 (毫秒)</label>
+                  <select id="tk11DTMFCodeContinue">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk11DTMFCodeInterval">码间隔时间 (毫秒)</label>
+                  <select id="tk11DTMFCodeInterval">
+                  </select>
+                </div>
+              </div>
+              
+              <!-- DTMF 联系人表格 -->
+              <h4 style="margin-top: 2rem; margin-bottom: 1rem;">DTMF 联系人</h4>
+              <button id="tk11DTMFClearBtn" class="ghost" style="margin-bottom: 1rem;">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </span>
+                清除所有联系人
+              </button>
+              
+              <table class="dtmf-table">
+                <thead>
+                  <tr>
+                    <th class="index-col">#</th>
+                    <th>名称 (8 字符)</th>
+                    <th>代码 ID (3 字符)</th>
+                    <th style="width: 60px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tk11DTMFTableBody">
+                  <!-- 16 个 DTMF 联系人将由 JavaScript 生成 -->
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- 选项卡 8: 5TONE 设置 -->
+            <div class="tab-content" id="tab-tk11-5tone">
+              <h3>5TONE 设置</h3>
+              <p class="muted">配置 5-Tone 信令参数和联系人 (EEPROM: 0x1A800)。</p>
+              
+              <div class="dtmf-actions">
+                <button id="tk115ToneReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取 5TONE
+                </button>
+                <button id="tk115ToneWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入 5TONE
+                </button>
+              </div>
+              
+              <!-- 5TONE 设置网格 -->
+              <h4 style="margin-top: 1.5rem; margin-bottom: 1rem;">5TONE 参数</h4>
+              <div class="tk11-settings-grid">
+                <div class="field-group">
+                  <label for="tk115ToneLocalCode">本地码 (3 位数字)</label>
+                  <input type="text" id="tk115ToneLocalCode" maxlength="3" placeholder="000" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneKillCode">终止码 (5 位数字)</label>
+                  <input type="text" id="tk115ToneKillCode" maxlength="5" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneReviveCode">恢复码 (5 位数字)</label>
+                  <input type="text" id="tk115ToneReviveCode" maxlength="5" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneSeparateCode">分隔码</label>
+                  <select id="tk115ToneSeparateCode">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                    <option value="3">D</option>
+                    <option value="4">E</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneGroupCode">组码</label>
+                  <select id="tk115ToneGroupCode">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                    <option value="3">D</option>
+                    <option value="4">E</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneAutoResetTime">自动重置时间 (5-60秒)</label>
+                  <input type="number" id="tk115ToneAutoResetTime" min="5" max="60" value="10">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneProtocol">协议</label>
+                  <select id="tk115ToneProtocol">
+                    <option value="0">EIA</option>
+                    <option value="1">EEA</option>
+                    <option value="2">CCIR</option>
+                    <option value="3">ZVEI1</option>
+                    <option value="4">ZVEI2</option>
+                    <option value="5">用户</option>
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneUpCode">上行码 (14 字符)</label>
+                  <input type="text" id="tk115ToneUpCode" maxlength="14" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneDownCode">下行码 (14 字符)</label>
+                  <input type="text" id="tk115ToneDownCode" maxlength="14" placeholder="" pattern="[0-9]*">
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115TonePreLoadTime">预加载时间 (毫秒)</label>
+                  <select id="tk115TonePreLoadTime">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneFirstCodePersist">首码保持时间 (毫秒)</label>
+                  <select id="tk115ToneFirstCodePersist">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneCodeContinue">码持续时间 (毫秒)</label>
+                  <select id="tk115ToneCodeContinue">
+                  </select>
+                </div>
+                
+                <div class="field-group">
+                  <label for="tk115ToneCodeInterval">码间隔时间 (毫秒)</label>
+                  <select id="tk115ToneCodeInterval">
+                  </select>
+                </div>
+              </div>
+              
+              <!-- 5TONE 用户频率 -->
+              <h4 style="margin-top: 2rem; margin-bottom: 1rem;">用户频率 (350-3500 Hz)</h4>
+              <div class="tk11-settings-grid" id="tk115ToneUserFreqs">
+                <!-- 由 JavaScript 生成 -->
+              </div>
+              
+              <!-- 5TONE 联系人表格 -->
+              <h4 style="margin-top: 2rem; margin-bottom: 1rem;">5TONE 联系人</h4>
+              <button id="tk115ToneClearBtn" class="ghost" style="margin-bottom: 1rem;">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </span>
+                清除所有联系人
+              </button>
+              
+              <table class="dtmf-table">
+                <thead>
+                  <tr>
+                    <th class="index-col">#</th>
+                    <th>名称 (8 字符)</th>
+                    <th>代码 ID (3 字符)</th>
+                    <th style="width: 60px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tk115ToneTableBody">
+                  <!-- 16 个 5TONE 联系人将由 JavaScript 生成 -->
+                </tbody>
+              </table>
+            </div>
+            
+
+            <!-- 选项卡 9: FM 收音机 -->
+            <div class="tab-content" id="tab-tk11-fm">
+              <h3>FM 收音机频率</h3>
+              <p class="muted">快速频率存储槽 (EEPROM: 0x12000)。范围：76-108 MHz。</p>
+              
+              <div class="radio-actions">
+                <button id="tk11FMReadBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </span>
+                  读取 FM
+                </button>
+                <button id="tk11FMWriteBtn">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  写入 FM
+                </button>
+                <button id="tk11FMClearBtn" class="ghost">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </span>
+                  全部清除
+                </button>
+              </div>
+              
+              <div class="field-group" style="max-width: 200px; margin-bottom: 1rem;">
+                <label for="tk11FMChannel">当前频道 (1-32)</label>
+                <input type="number" id="tk11FMChannel" min="1" max="32" value="1">
+              </div>
+              
+              <div class="field-group" style="max-width: 200px; margin-bottom: 1rem;">
+                <label for="tk11FMMode">FM 模式</label>
+                <select id="tk11FMMode">
+                  <option value="0">VFO</option>
+                  <option value="1">记忆</option>
+                </select>
+              </div>
+              
+              <div class="field-group" style="max-width: 200px; margin-bottom: 1rem;">
+                <label for="tk11FMVFO">当前 VFO (MHz)</label>
+                <input type="number" id="tk11FMVFO" min="76" max="108" step="0.1" value="87.5">
+              </div>
+              
+              <table class="dtmf-table">
+                <thead>
+                  <tr>
+                    <th class="index-col">#</th>
+                    <th>频率 (MHz)</th>
+                    <th style="width: 60px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tk11FMTableBody">
+                  <!-- 32 个 FM 频率将由 JavaScript 生成 -->
+                </tbody>
+              </table>
+            </div>
+            
+          </div>
+        </section>
+      </section>
+
+
+      <!-- 屏幕镜像页面 -->
+      <section class="page" id="mirror" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow">屏幕镜像工具</p>
+            <h1>显示屏镜像</h1>
+            <p class="subtitle">实时镜像无线电显示屏。</p>
+            <div class="profile-selector">
+              <label for="mirrorProfileSelect">配置文件:</label>
+              <select id="mirrorProfileSelect">
+                <option value="joaquim" selected>Joaquim UV-KX</option>
+                <option value="f4hwn">F4HWN UV-K5v1/v3 UV-K1</option>
+                <option value="test">测试图案</option>
+              </select>
+            </div>
+            
+          </div>
+
+          <section class="status-card mirror-status">
+            <div class="mirror-status-main">
+              <div class="status-top">
+                <span class="status-dot" id="mirrorStatusDot" data-status="disconnected"></span>
+                <div>
+                  <div id="mirrorStatusTitle">未连接</div>
+                  <p class="muted" id="mirrorStatusSubtitle">无无线电连接。</p>
+                </div>
+              </div>
+              <div class="mirror-actions">
+                <div class="status-actions">
+                  <button class="ghost" id="mirrorToggle" disabled>
+                    <span class="btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                        <path d="M5 5l14 7-14 7z" />
+                      </svg>
+                    </span>
+                    <span class="btn-label">开始镜像</span>
+                  </button>
+                  <button class="ghost" id="mirrorSave" disabled>
+                    <span class="btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                        <path d="M12 3v12" />
+                        <path d="M7 10l5 5 5-5" />
+                        <path d="M4 20h16" />
+                      </svg>
+                    </span>
+                    <span class="btn-label">保存截图</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="mirror-status-side">
+              <div class="mirror-meta">
+                <div>
+                  <div class="muted">固件</div>
+                  <div id="mirrorFirmware">-</div>
+                </div>
+              </div>
+              <div class="status-error" id="mirrorError" hidden></div>
+            </div>
+          </section>
+        </header>
+        <section class="panel mirror-host">
+          <label class="mirror-select">
+            <span class="muted">屏幕颜色</span>
+            <select id="mirrorColor" disabled>
+              <option value="amber">琥珀色</option>
+              <option value="white">白色</option>
+            </select>
+          </label>
+          <div class="lcd-shell lcd-amber" id="lcdShell">
+            <canvas id="lcdCanvas" width="512" height="256"></canvas>
+          </div>
+        </section>
+      </section>
+
+      <!-- 短消息页面 -->
+      <section class="page" id="smr" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow">短消息工具</p>
+            <h1>SMR</h1>
+            <p class="subtitle">用于发送和接收 SMS 帧的短消息无线电。</p>
+            <div class="profile-selector">
+              <label for="smrProfileSelect">配置文件:</label>
+              <select id="smrProfileSelect">
+                <option value="joaquim-uv-kx" selected>Joaquim UV-KX / MCFW V0.33.0C &amp; V0.34.0C</option>
+              </select>
+            </div>
+            <p class="subtitle">在无线电中选择消息应用 (F+M) 以使用此工具。</p>
+            
+          </div>
+          <section class="status-card status-split smr-status">
+            <div class="status-main">
+              <div class="status-top">
+                <span class="status-dot" id="smrStatusDot" data-status="disconnected"></span>
+                <div>
+                  <div id="smrStatusTitle">未连接</div>
+                  <p class="muted" id="smrStatusSubtitle">无无线电连接。</p>
+                </div>
+              </div>
+            </div>
+            <div class="status-side">
+              <div class="status-meta">
+                <div>
+                  <div class="muted">固件</div>
+                  <div id="smrFirmware">-</div>
+                </div>
+              </div>
+              <div class="status-error" id="smrError" hidden></div>
+            </div>
+          </section>
+        </header>
+
+        <section class="panel sms-panel">
+          <div class="log-header">
+            <h2>消息</h2>
+            <button id="smsClear" class="ghost small">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4h8v2" />
+                  <path d="M6 6l1 14h10l1-14" />
+                </svg>
+              </span>
+              清除
+            </button>
+          </div>
+          <div id="smsLog" class="log-output sms-log" aria-live="polite"></div>
+          <div class="sms-compose">
+            <input id="smsInput" type="text" maxlength="30" placeholder="输入消息" disabled />
+            <button id="smsSend" class="primary" disabled>
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M4 12h16" />
+                  <path d="M14 5l7 7-7 7" />
+                </svg>
+              </span>
+              发送
+            </button>
+          </div>
+          <p class="hint">使用 Enter 键发送。</p>
+        </section>
+      </section>
+
+      <!-- 救砖页面 - 仅限 K5 -->
+      <section class="page k5-only" id="unbricking" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow">恢复工具</p>
+            <h1>🔧 UV-K5 V1 救砖</h1>
+            <p class="subtitle">使用 ST-LINK V2 和 OpenOCD 恢复变砖的 UV-K5 V1</p>
+          </div>
+        </header>
+
+        <!-- 示意图 -->
+        <div style="text-align: center; margin: 20px 0;">
+          <img src="unbrick/pcbite.jpg" alt="UV-K5 V1 救砖设置" style="max-width: 100%; max-height: 400px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+        </div>
+
+        <p class="hint" style="margin-bottom: 16px; background: #fff3cd; padding: 12px; border-radius: 8px; border-left: 4px solid #ffc107;">
+          ⚠️ <strong>F4HWN 4.3 Fusion 🔥 版本仅与 UV-K5 V3 和 UV-K1 兼容。</strong> 
+          当刷入 UV-K5 V1 时，会导致完全变砖。幸运的是，UV-K5 V1 可以使用 OpenOCD 和 ST-LINK 编程器完全恢复。
+        </p>
+
+        <section class="panel-grid">
+          <section class="panel">
+            <h2>❌ 何时需要此工具？</h2>
+            <p class="muted">您的 UV-K5 V1 可能变砖如果：</p>
+            <ul style="margin: 12px 0; padding-left: 20px; color: #c0392b;">
+              <li>❌ 无线电完全无法开机</li>
+              <li>❌ DFU 模式不可用 (PTT + 开机无效)</li>
+              <li>❌ 无 LED 活动</li>
+              <li>❌ 刷机工具无法检测到设备</li>
+            </ul>
+            <p class="muted" style="margin-top: 12px;">这通常发生在您将 UV-K5 V1 刷入为 UV-K1 或 UV-K5 V3 设计的固件时（如 F4HWN Fusion 🔥 版本）。</p>
+          </section>
+
+          <section class="panel">
+            <h2>📋 要求</h2>
+            <ul style="margin: 12px 0; padding-left: 20px; color: #666;">
+              <li>🔌 <strong>ST-LINK V2</strong> 编程器 (原装或仿制)</li>
+              <li>🔗 <strong>4 根杜邦跳线</strong></li>
+              <li>🔧 <strong>小型螺丝刀</strong> 用于打开无线电</li>
+              <li>💻 计算机上安装 <strong>OpenOCD</strong> (Windows / macOS / Linux)</li>
+            </ul>
+          </section>
+        </section>
+
+        <!-- 安装 OpenOCD -->
+        <section class="panel-grid" style="margin-top: 24px;">
+          <section class="panel" style="grid-column: span 2;">
+            <h2>📥 安装 OpenOCD</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px;">
+              <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center;">
+                <strong style="color: #333;">🍎 macOS (Homebrew)</strong>
+                <div style="background: #1e1e1e; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 12px; margin-top: 8px; color: #d4d4d4;">brew install openocd</div>
+              </div>
+              <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center;">
+                <strong style="color: #333;">🪟 Windows</strong>
+                <div style="margin-top: 8px; font-size: 13px;">
+                  <a href="https://openocd.org/pages/getting-openocd.html" target="_blank">官方网站</a> 或 
+                  <a href="https://github.com/openocd-org/openocd/releases" target="_blank">GitHub 发布</a>
+                </div>
+              </div>
+              <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center;">
+                <strong style="color: #333;">🐧 Linux (Ubuntu/Debian)</strong>
+                <div style="background: #1e1e1e; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 12px; margin-top: 8px; color: #d4d4d4;">sudo apt install openocd</div>
+              </div>
+            </div>
+            <p style="margin-top: 12px; font-size: 13px;">验证安装: <code style="background: #1e1e1e; padding: 4px 8px; border-radius: 4px; color: #d4d4d4;">openocd --version</code></p>
+            <div style="text-align: center; margin-top: 16px;">
+              <img src="unbrick/openocd.png" alt="OpenOCD 输出" style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid #ddd;">
+              <p style="font-size: 12px; color: #888; margin-top: 4px;">OpenOCD 成功输出</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- SWD 连接 -->
+        <section class="panel-grid" style="margin-top: 24px;">
+          <section class="panel">
+            <h2>🔌 SWD 连接点</h2>
+            <p class="muted">必须打开无线电以访问 PCB 正面。将 ST-LINK V2 连接到这些引脚：</p>
+            <table style="width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 14px;">
+              <thead>
+                <tr style="background: #f5f5f5;">
+                  <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">信号</th>
+                  <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">UV-K5 V1 焊盘</th>
+                  <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">ST-LINK 引脚</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="padding: 8px; border: 1px solid #ddd; text-align: center;"><strong>GND</strong></td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">GND 焊盘</td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">GND</td></tr>
+                <tr><td style="padding: 8px; border: 1px solid #ddd; text-align: center;"><strong>SWCLK</strong></td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">SWCLK 焊盘</td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">SWCLK</td></tr>
+                <tr><td style="padding: 8px; border: 1px solid #ddd; text-align: center;"><strong>SWDIO</strong></td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">SWDIO 焊盘</td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">SWDIO</td></tr>
+                <tr><td style="padding: 8px; border: 1px solid #ddd; text-align: center;"><strong>3.3V</strong></td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">VCC 焊盘</td><td style="padding: 8px; border: 1px solid #ddd; text-align: center;">3.3V</td></tr>
+              </tbody>
+            </table>
+            <div style="background: #ffebee; padding: 12px; border-radius: 8px; margin-top: 12px; border-left: 4px solid #f44336; color: #b71c1c;">
+              <strong>⚠️ 警告：</strong> 使用 ST-LINK 时请勿连接电池。ST-LINK 为电路板提供 3.3V 电源。
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>📍 PCB 连接图像</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div style="text-align: center;">
+                <img src="unbrick/pinout.jpg" alt="SWD 引脚位置" style="max-width: 100%; border-radius: 8px; border: 1px solid #ddd;">
+                <p style="font-size: 12px; color: #888; margin-top: 4px;">SWD 引脚位置</p>
+              </div>
+              <div style="text-align: center;">
+                <img src="unbrick/bottom.png" alt="PCB 底部视图" style="max-width: 100%; border-radius: 8px; border: 1px solid #ddd;">
+                <p style="font-size: 12px; color: #888; margin-top: 4px;">PCB 连接点</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 下载工具包 -->
+        <section class="panel-grid" style="margin-top: 24px;">
+          <section class="panel" style="grid-column: span 2;">
+            <h2>📦 下载救砖工具包</h2>
+            <p class="muted">下载包含引导加载程序、OpenOCD 配置和帮助脚本的完整工具包：</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 16px 0;">
+              <a href="https://github.com/user-attachments/files/24083102/unbrick_k5_v1.zip" target="_blank" style="text-decoration: none; display: block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 8px;">📥</div>
+                <strong>完整工具包 (ZIP)</strong>
+                <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">13.5MB - 包含引导加载程序、配置和视频</div>
+              </a>
+              
+              <a href="https://1drv.ms/f/c/5d40488ea2119b08/IgAshx87imRRRLuy6jx0-xCzAY25Zj3vSB3H5TlePGPj5Uw?e=orBJJ6" target="_blank" style="text-decoration: none; display: block; background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%); color: white; padding: 16px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 8px;">🪟</div>
+                <strong>Windows 版本</strong>
+                <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">由 @dguimaraes88 - 更易于 Windows 用户使用</div>
+              </a>
+            </div>
+            
+            <p style="margin-top: 12px; font-size: 13px;">或下载单个文件：</p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <a href="unbrick/bootloader.bin" download style="background: #e9ecef; padding: 8px 16px; border-radius: 4px; text-decoration: none; color: #333; font-size: 13px;">💾 bootloader.bin (4KB)</a>
+              <a href="unbrick/unbrick_k5_v1.sh" download style="background: #e9ecef; padding: 8px 16px; border-radius: 4px; text-decoration: none; color: #333; font-size: 13px;">📜 unbrick_k5_v1.sh</a>
+            </div>
+          </section>
+        </section>
+
+        <!-- 救砖步骤 -->
+        <section class="panel-grid" style="margin-top: 24px;">
+          <section class="panel" style="grid-column: span 2;">
+            <h2>⚡ 救砖步骤</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+              <div>
+                <h3 style="color: #2196f3; font-size: 16px;">步骤 1：连接 ST-LINK</h3>
+                <ol style="margin: 12px 0; padding-left: 20px; color: #666; line-height: 1.8;">
+                  <li>将 ST-LINK 引脚连接到 SWD 焊盘：
+                    <ul style="margin-left: 16px; color: #27ae60;">
+                      <li>3.3V → 3.3V</li>
+                      <li>SWDIO → SWDIO</li>
+                      <li>SWCLK → SWCLK</li>
+                      <li>GND → GND</li>
+                    </ul>
+                  </li>
+                  <li>将 ST-LINK 插入计算机</li>
+                  <li>打开 UV-K5 V1 电源 (正常模式，无电池)</li>
+                </ol>
+              </div>
+              
+              <div>
+                <h3 style="color: #2196f3; font-size: 16px;">步骤 2：刷写引导加载程序</h3>
+                <p style="font-size: 13px; color: #666;">从 <code>unbrick_k5_v1</code> 目录：</p>
+                
+                <div style="background: #e8f5e9; padding: 12px; border-radius: 8px; margin: 8px 0; border-left: 4px solid #4caf50;">
+                  <strong style="color: #2e7d32;">✨ 选项 A — 帮助脚本 (推荐)</strong>
+                  <div style="background: #1e1e1e; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 12px; margin-top: 8px; color: #d4d4d4;">./unbrick_k5_v1.sh</div>
+                </div>
+                
+                <div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin: 8px 0; border-left: 4px solid #ff9800;">
+                  <strong style="color: #e65100;">🔧 选项 B — 手动 OpenOCD 命令</strong>
+                  <div style="background: #1e1e1e; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 11px; margin-top: 8px; color: #d4d4d4; overflow-x: auto; white-space: nowrap;">openocd -f ./interface/stlink.cfg -f ./target/dp32g030.cfg -c "init; reset halt; uv_flash_bl bootloader.bin; shutdown"</div>
+                </div>
+              </div>
+            </div>
+            
+            <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; margin-top: 16px; border-left: 4px solid #2196f3; color: #1565c0;">
+              <strong>💡 Windows 用户注意：</strong> 您必须使用管理员权限运行此命令或以管理员身份启动 OpenOCD.exe。
+            </div>
+            
+            <h3 style="color: #27ae60; font-size: 16px; margin-top: 20px;">✅ 步骤 3：成功刷写后</h3>
+            <p style="color: #666;">如果没有出现错误，引导加载程序已成功恢复：</p>
+            <ol style="margin: 12px 0; padding-left: 20px; color: #666; line-height: 1.8;">
+              <li>断开并移除 ST-LINK 与 UV-K5 V1 SWD 端口的连接</li>
+              <li>重新安装电池</li>
+              <li>在 <strong>DFU 模式</strong> 下打开无线电电源 (按住 PTT + 开机)</li>
+            </ol>
+            <p style="color: #27ae60; margin-top: 12px;">
+              ✅ 设备现在应该正确启动到 DFU 模式。然后您可以刷入原厂固件，或 
+              <a href="https://github.com/armel/uv-k5-firmware-custom" target="_blank" style="color: #2196f3;">适用于 UV-K5 V1 的 F4HWN 固件</a> 
+              (不是 Fusion 🔥 版本)。
+            </p>
+          </section>
+        </section>
+
+        <!-- 视频演示 -->
+        <section class="panel-grid" style="margin-top: 24px;">
+          <section class="panel" style="grid-column: span 2;">
+            <h2>🎬 视频演示</h2>
+            <p class="muted">观看完整的救砖过程。视频包含在工具包下载中。</p>
+            <div style="text-align: center; margin: 16px 0; background: #f8f9fa; padding: 24px; border-radius: 8px;">
+              <div style="font-size: 48px; margin-bottom: 12px;">🎬</div>
+              <p style="color: #666;">视频演示 <strong>unbrick.mov</strong> 包含在完整工具包 ZIP 中</p>
+              <a href="https://github.com/user-attachments/files/24083102/unbrick_k5_v1.zip" target="_blank" style="display: inline-block; margin-top: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none;">
+                📥 下载包含视频的工具包
+              </a>
+            </div>
+          </section>
+        </section>
+
+        <!-- YouTube 教程 -->
+        <section class="panel-grid" style="margin-top: 24px;">
+          <section class="panel">
+            <h2>📺 视频教程</h2>
+            <p class="muted">如果您是 ST-LINK、OpenOCD 或 SWD 调试的新手，这些视频将为您提供清晰的视觉概述：</p>
+            <div style="margin-top: 12px;">
+              <a href="https://www.youtube.com/watch?v=4cWtYH_bpro" target="_blank" style="display: block; background: #ff0000; color: white; padding: 12px 16px; border-radius: 8px; text-decoration: none; margin-bottom: 8px;">
+                <strong>🎬 您的 UV-K5 V1 变砖了？🫣 以下是修复方法 😌</strong>
+                <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">由 F4HWN 提供</div>
+              </a>
+              <a href="https://www.youtube.com/watch?v=EmF08o5MIE0" target="_blank" style="display: block; background: #ff0000; color: white; padding: 12px 16px; border-radius: 8px; text-decoration: none;">
+                <strong>🎬 UNBRICK - Windows 泉盛 UV-K5, K6 救砖过程</strong>
+                <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">由 M0FXB 提供</div>
+              </a>
+            </div>
+            <p style="margin-top: 12px; font-size: 12px; color: #888;">ℹ️ 这些资源不是必需的，但它们可以使过程更容易遵循。</p>
+          </section>
+
+          <section class="panel">
+            <h2>⚠️ 重要注意事项</h2>
+            <ul style="margin: 12px 0; padding-left: 20px; color: #666; line-height: 1.8;">
+              <li>此过程仅适用于 <strong>UV-K5 V1</strong></li>
+              <li>UV-K5 V3 和 UV-K1 使用不同的固件，不需要此工具</li>
+              <li>打开无线电可能会使保修失效</li>
+              <li>小心操作 PCB 连接</li>
+              <li>通电前仔细检查所有接线</li>
+              <li>ST-LINK 连接时切勿连接电池</li>
+            </ul>
+            
+            <div style="background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%); color: white; padding: 16px; border-radius: 8px; margin-top: 16px;">
+              <strong>⚠️ 免责声明</strong>
+              <p style="margin-top: 8px; font-size: 13px;">此过程需要打开设备并通过 SWD 直接操作其微控制器。<strong>使用不当可能永久损坏无线电。</strong> 风险自负。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- 致谢 -->
+        <div style="text-align: center; margin-top: 24px; padding: 16px; background: #f8f9fa; border-radius: 8px;">
+          <p style="color: #666; margin: 0;">
+            ❤️ 指南和工具由 <a href="https://github.com/armel" target="_blank" style="color: #2196f3;">F4HWN (Armel)</a>
+            &nbsp;•&nbsp;
+            Windows 版本由 <a href="https://github.com/dguimaraes88" target="_blank" style="color: #2196f3;">@dguimaraes88</a> 提供
+          </p>
+        </div>
+      </section>
+
+
+            <!-- UV-K5/K1 刷机工具部分 -->
+      <section class="page" id="k1" data-page>
+        <header class="hero">
+          <div>
+            <p class="eyebrow">刷机工具</p>
+            <h1 class="k5-only">UV-K5/K1 刷机工具</h1>
+            <h1 class="tk11-only" style="display: none;">TK11/RT-890 刷机工具</h1>
+            <p class="subtitle k5-only">为 UV-K5 和 UV-K1 无线电刷写固件。</p>
+            <p class="subtitle tk11-only" style="display: none;">为 TK11/RT-890 无线电刷写固件。</p>
+          </div>
+        </header>
+
+        <!-- K5 刷机部分 - 仅当选择 K5 时显示 -->
+        <div class="k5-only">
+        <h2 class="section-title">UV-K5/K6/5R 固件</h2>
+        <p class="hint" style="margin-bottom: 16px;">⚠️ 在刷机前从导航栏以引导模式 (按住 PTT + 开机) 连接无线电。</p>
+        <section class="panel-grid">
+          <section class="panel">
+            <h2>刷写固件 (UV-K5/K6/5R)</h2>
+            <p class="muted">选择预加载固件或上传您自己的。</p>
+            
+            <div class="field-row">
+              <label for="k5FirmwareSelect">预加载固件</label>
+              <select id="k5FirmwareSelect">
+                <option value="">-- 选择固件 --</option>
+                <optgroup label="Matoz 固件">
+                  <option value="firmware/Custom_Firmware_by_Matoz_V0.34.0C.bin">Matoz v0.34.0C</option>
+                  <option value="firmware/Custom_Firmware_by_Matoz_V0.34.0C_fagci_key_style.bin">Matoz v0.34.0C (Fagci 按键风格)</option>
+                  <option value="firmware/Custom_Firmware_by_Matoz_V0.33.0C.bin">Matoz v0.33.0C</option>
+                  <option value="firmware/Custom_Firmware_by_Matoz_V0.33.0C_fagci_keys_style.bin">Matoz v0.33.0C (Fagci 按键风格)</option>
+                </optgroup>
+                <optgroup label="Motorko 固件">
+                  <option value="firmware/motorko_v0.26.packed.bin">Motorko v0.26</option>
+                </optgroup>
+                <optgroup label="Fagci R3b0rn 固件">
+                  <option value="firmware/k5-fagci-r3b0rn-nightly-n_241111.bin">Fagci R3b0rn Nightly N 241111</option>
+                  <option value="firmware/fagci-r3b0rn-2025-01-19-buggy-nightly1-SNR-CLOSE-43.bin">FAGCI Nightly 2025-01-19 (任意 EEPROM)</option>
+                </optgroup>
+                <optgroup label="kamilsss655 (Nunu) 固件">
+                  <option value="firmware/kamilsss655_v20.5.bin">kamilsss655 v.20.5</option>
+                </optgroup>
+                <optgroup label="Joaquim.org 固件">
+                  <option value="https://github.com/joaquimorg/UV-KX-firmware/blob/main/firmware/uv-kx_V1.0.bin">Joaquim.org 滚动发布</option>
+                </optgroup>
+                <optgroup label="Egzumer 固件">
+                  <option value="firmware/egzumer_v0.22.packed.bin">Egzumer v0.22</option>
+                </optgroup>
+                <optgroup label="IJV 固件">
+                  <option value="firmware/IJV-firmware.X3_60.bin">IJV X3.60</option>
+                  <option value="firmware/IJV-firmware.S3_60.bin">IJV S3.60</option>
+                  <option value="firmware/IJV-firmware.N3_60.bin">IJV N3.60</option>
+                  <option value="firmware/IJV-firmware.X3.60_VOX.bin">IJV X3.60 VOX</option>
+                  <option value="firmware/IJV-firmware.S3.60_VOX.bin">IJV S3.60 VOX</option>
+                  <option value="firmware/IJV-firmware.N3.60_VOX.bin">IJV N3.60 VOX</option>
+                </optgroup>
+                <optgroup label="F4HWN 固件 v4.3">
+                  <option value="firmware/f4hwn/f4hwn.bandscope.packed.v4.3.bin">📺 F4HWN Bandscope v4.3</option>
+                  <option value="firmware/f4hwn/f4hwn.broadcast.packed.v4.3.bin">📻 F4HWN Broadcast v4.3</option>
+                  <option value="firmware/f4hwn/f4hwn.rescueops.packed.v4.3.bin">🚨 F4HWN RescueOps v4.3</option>
+                  <option value="firmware/f4hwn/f4hwn.basic.packed.v4.3.bin">☘️ F4HWN Basic v4.3</option>
+                  <option value="firmware/f4hwn/f4hwn.game.packed.v4.3.bin">🎮 F4HWN Game v4.3</option>
+                </optgroup>
+                <optgroup label="泉盛原厂固件">
+                  <option value="firmware/k5升级_v2.01.31_publish.bin">泉盛原厂 v2.01.31 (UV-K5)</option>
+                  <option value="firmware/K6升级_V3.00.15.bin">泉盛原厂 v3.00.15 (UV-K6)</option>
+                  <option value="firmware/5RPLUS_v4.00.07_publish.bin">泉盛原厂 v4.00.07 (UV-5R Plus)</option>
+                  <option value="firmware/k5_py030_v1.01.07.bin">泉盛原厂 v1.01.07 (UV-K5v2)</option>
+                  <option value="firmware/k5_py030_v1.02.01_publish.bin">泉盛原厂 v1.02.01 (UV-K5v2)</option>
+                </optgroup>
+              </select>
+            </div>
+            
+            <div class="field-row">
+              <label for="firmwareFile">或上传自定义固件</label>
+              <input type="file" id="firmwareFile" accept=".bin,.hex" />
+            </div>
+            
+            <div class="field-row">
+              <label for="k5FirmwareUrl">或粘贴固件 URL</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="url" id="k5FirmwareUrl" placeholder="https://example.com/firmware.bin" style="flex: 1;" />
+                <button id="k5LoadUrlBtn" class="secondary" type="button">加载</button>
+              </div>
+            </div>
+            
+            <p class="hint" id="k5FirmwareStatus">未选择固件</p>
+            
+            <button id="flashBtn" class="primary">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M13 2L3 14h6l-2 8 10-12h-6l2-8z" />
+                </svg>
+              </span>
+              刷写 UV-K5/K6/5R
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="flashPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="flashFill"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        </div>
+
+        <!-- K1 刷机部分 - 仅当选择 K5 时显示 -->
+        <div class="k5-only">
+        <h2 class="section-title">UV-K5 V3 & UV-K1 固件</h2>
+        <p class="hint" style="margin-bottom: 16px;">⚠️ 在刷机前从导航栏以引导模式 (按住 PTT + 开机) 连接无线电。</p>
+        <section class="panel-grid">
+          <section class="panel">
+            <h2>刷写固件 (UV-K5 V3 & UV-K1)</h2>
+            <p class="muted">选择预加载固件或上传您自己的。</p>
+            
+            <div class="field-row">
+              <label for="k1FirmwareSelect">预加载固件</label>
+              <select id="k1FirmwareSelect">
+                <option value="">-- 选择固件 --</option>
+                <optgroup label="F4HWN 固件">
+                  <option value="firmware/f4hwn.k5v3.fusion.v4.3.2.bin">F4HWN Fusion v4.3.2 (K5v3)</option>
+                  <option value="firmware/f4hwn.k1.fusion.v4.3.2.bin">F4HWN Fusion v4.3.2 (K1)</option>
+                </optgroup>
+                <optgroup label="Calypso 固件">
+                  <option value="firmware/f4hwn.calypso_v1.2.bin">Calypso Edition v1.2</option>
+                </optgroup>
+                <optgroup label="泉盛原厂固件">
+                  <option value="firmware/quansheng.k5v3.stock.firmware.v7.00.11.bin">泉盛原厂 v7.00.11 (K5v3)</option>
+                  <option value="firmware/quansheng.k1.stock.firmware.v7.02.02.bin">泉盛原厂 v7.02.02 (K1)</option>
+                </optgroup>
+              </select>
+            </div>
+            
+            <div class="field-row">
+              <label for="k1FirmwareFile">或上传自定义固件</label>
+              <input type="file" id="k1FirmwareFile" accept=".bin" />
+            </div>
+            
+            <div class="field-row">
+              <label for="k1FirmwareUrl">或粘贴固件 URL</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="url" id="k1FirmwareUrl" placeholder="https://example.com/firmware.bin" style="flex: 1;" />
+                <button id="k1LoadUrlBtn" class="secondary" type="button">加载</button>
+              </div>
+            </div>
+            
+            <p class="hint" id="k1FirmwareStatus">未选择固件</p>
+            
+            <button id="k1FlashBtn" class="primary">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M13 2L3 14h6l-2 8 10-12h-6l2-8z" />
+                </svg>
+              </span>
+              刷写 UV-K5 V3 & UV-K1
+            </button>
+            <div class="progress">
+              <div class="progress-label">
+                <span>进度</span>
+                <span id="k1FlashPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="k1FlashFill"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        </div>
+
+        
+
+        <!-- RT-890/TK11 刷机部分 - 仅当选择 TK11 时显示 -->
+        <div class="tk11-only" id="rt890FlashSection" style="display: none;">
+          <h2 class="section-title">RT-890 / TK11 固件</h2>
+          <p class="hint" style="margin-bottom: 16px;">⚠️ 以引导加载程序模式连接无线电：关闭电源，按住 PTT，然后打开电源。</p>
+          <section class="panel-grid">
+            <section class="panel">
+              <h2>刷写固件 (RT-890)</h2>
+              <p class="muted">选择预加载固件或上传您自己的 .bin 文件。</p>
+              
+              <div class="field-row">
+                <label for="rt890FirmwareSelect">预加载固件</label>
+                <select id="rt890FirmwareSelect">
+                  <optgroup label="M7OCM 固件 (PCB 2.0)">
+                    <option value="firmware/rt890-m7ocm-v2.2.5X-pcb2.0.bin">M7OCM v2.2.5X (PCB 2.0)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.4X-pcb2.0.bin">M7OCM v2.2.4X (PCB 2.0)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.4Q-pcb2.0.bin">M7OCM v2.2.4Q (PCB 2.0) - 频谱自动背光</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.3Q-pcb2.0.bin">M7OCM v2.2.3Q (PCB 2.0) - 频谱自动背光</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.3-pcb2.0.bin">M7OCM v2.2.3 (PCB 2.0)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.1-pcb2.0.bin">M7OCM v2.2.1 (PCB 2.0)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.0-pcb2.0.bin">M7OCM v2.2.0 (PCB 2.0)</option>
+                    <option value="firmware/rt890-m7ocm-240filter-v2.2.2-pcb2.0.bin">M7OCM v2.2.2 240MHz 滤波器 (PCB 2.0)</option>
+                    <option value="firmware/rt890-m7ocm-280filter-v2.2.2-pcb2.0.bin">M7OCM v2.2.2 280MHz 滤波器 (PCB 2.0)</option>
+                  </optgroup>
+                  <optgroup label="M7OCM 固件 (PCB 2.1)">
+                    <option value="firmware/rt890-m7ocm-v2.2.5X-pcb2.1.bin">M7OCM v2.2.5X (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.4X-pcb2.1.bin">M7OCM v2.2.4X (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.4Q-pcb2.1.bin">M7OCM v2.2.4Q (PCB 2.1) - 频谱自动背光</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.3Q-pcb2.1.bin">M7OCM v2.2.3Q (PCB 2.1) - 频谱自动背光</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.3-pcb2.1.bin">M7OCM v2.2.3 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.1-pcb2.1.bin">M7OCM v2.2.1 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.2.0-pcb2.1.bin">M7OCM v2.2.0 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.1.9-pcb2.1.bin">M7OCM v2.1.9 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.1.8-pcb2.1.bin">M7OCM v2.1.8 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-v2.1.7-pcb2.1.bin">M7OCM v2.1.7 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-240filter-v2.2.2-pcb2.1.bin">M7OCM v2.2.2 240MHz 滤波器 (PCB 2.1)</option>
+                    <option value="firmware/rt890-m7ocm-280filter-v2.2.2-pcb2.1.bin">M7OCM v2.2.2 280MHz 滤波器 (PCB 2.1)</option>
+                  </optgroup>
+                  <optgroup label="OEFWCOM 基础固件">
+                    <option value="firmware/rt890-oefwcom-21102024.bin">OEFWCOM 21/10/2024</option>
+                  </optgroup>
+                </select>
+              </div>
+              
+              <div class="field-row">
+                <label for="rt890FirmwareFile">或上传自定义固件</label>
+                <input type="file" id="rt890FirmwareFile" accept=".bin" />
+              </div>
+              
+              <div class="field-row">
+                <label for="rt890FirmwareUrl">或粘贴固件 URL</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="url" id="rt890FirmwareUrl" placeholder="https://example.com/firmware.bin" style="flex: 1;" />
+                  <button id="rt890LoadUrlBtn" class="secondary" type="button">加载</button>
+                </div>
+              </div>
+              
+              <p class="hint" id="rt890FirmwareStatus">未选择固件</p>
+              
+              <button id="rt890FlashBtn" class="primary">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M13 2L3 14h6l-2 8 10-12h-6l2-8z" />
+                  </svg>
+                </span>
+                刷写 RT-890
+              </button>
+              <div class="progress">
+                <div class="progress-label">
+                  <span>进度</span>
+                  <span id="rt890FlashPct">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="rt890FlashFill"></div>
+                </div>
+              </div>
+            </section>
+            <!-- SPI 备份/恢复面板 -->
+            <section class="panel">
+              <h2>SPI 闪存备份 / 恢复 (RT-890)</h2>
+              <p class="muted">备份或恢复 4MB SPI 闪存 (校准数据、设置)。</p>
+              <p class="hint warning-box">⚠️ 无线电必须处于正常模式 (非引导加载程序) 才能进行 SPI 操作！</p>
+              
+              <div class="field-row">
+                <label for="spiBaudRate">连接速度</label>
+                <select id="spiBaudRate">
+                  <option value="115200" selected>快速 (115200 波特)</option>
+                  <option value="19200">慢速 (19200 波特) - 更可靠</option>
+                </select>
+              </div>
+              
+              <div class="spi-buttons">
+                <button id="spiBackupBtn" class="primary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                  </span>
+                  备份 SPI (4MB)
+                </button>
+                
+                <button id="spiCancelBtn" class="secondary" disabled>
+                  取消
+                </button>
+              </div>
+              
+              <hr style="margin: 16px 0; border-color: var(--color-border);">
+              
+              <div class="field-row">
+                <label for="spiRestoreFile">选择要恢复的备份文件</label>
+                <input type="file" id="spiRestoreFile" accept=".bin" />
+              </div>
+              
+              <button id="spiRestoreBtn" class="danger" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </span>
+                恢复 SPI
+              </button>
+              
+              <div class="progress" style="margin-top: 16px;">
+                <div class="progress-label">
+                  <span id="spiProgressText">就绪</span>
+                  <span id="spiProgressPct">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="spiProgressBar" style="width: 0%"></div>
+                </div>
+              </div>
+            </section>
+            
+            <!-- v7.5: 单独的校准面板 -->
+            <section class="panel">
+              <h2>📏 RT-890 校准 (4 KB)</h2>
+              <p class="muted">仅导出或恢复校准区域 (0x3BF000 - 0x3BFFFF)。</p>
+              <p class="hint" style="background: var(--color-surface-alt); border-left: 3px solid var(--color-warning);">
+                💡 <strong>提示：</strong> 刷写固件前始终备份校准！
+                <br>校准包含发射功率级别、频率偏移和无线电特定调谐。
+              </p>
+              
+              <div class="field-row">
+                <label for="spiCalibBaudRate">连接速度</label>
+                <select id="spiCalibBaudRate">
+                  <option value="115200" selected>快速 (115200 波特)</option>
+                  <option value="19200">慢速 (19200 波特) - 更可靠</option>
+                </select>
+              </div>
+              
+              <div class="spi-buttons" style="margin-bottom: 16px;">
+                <button id="spiDumpCalibBtn" class="secondary">
+                  <span class="btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                  </span>
+                  导出校准 (4 KB)
+                </button>
+              </div>
+              
+              <div class="field-row">
+                <label for="spiRestoreCalibFile">选择校准文件 (必须恰好为 4096 字节)</label>
+                <input type="file" id="spiRestoreCalibFile" accept=".bin" />
+              </div>
+              
+              <button id="spiRestoreCalibBtn" class="danger" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </span>
+                恢复校准 (4 KB)
+              </button>
+              
+              <div class="progress" style="margin-top: 16px;">
+                <div class="progress-label">
+                  <span id="spiCalibProgressText">就绪</span>
+                  <span id="spiCalibProgressPct">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="spiCalibProgressBar" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <div id="spiCalibStatusLog" class="spi-status-log"></div>
+            </section>
+
+          </section>
+          <div id="rt890Log" class="log-area"></div>
+        </div>
+
+        <!-- K5/K1 日志区域 - 仅当选择 K5 时显示 -->
+        <div class="k5-only" id="k1Log" class="log-area"></div>
+      </section>
+
+      <nav class="sidebar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <path d="M9 22v-4h6v4" />
+              <path d="M9 6h6" />
+              <path d="M9 10h6" />
+            </svg>
+          </span>
+          UV-K5
+        </div>
+        <ul class="nav">
+          <li>
+            <a href="#instructions" class="active" id="navInstructions">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+              </span>
+              首页
+            </a>
+          </li>
+          <li>
+            <a href="#home" id="navHome">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+              </span>
+              工具
+            </a>
+          </li>
+          <li>
+            <a href="#channels" id="navChannels">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M4 6h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 18h16" />
+                </svg>
+              </span>
+              频道
+            </a>
+          </li>
+          <li>
+            <a href="#settings" id="navSettings" class="k5-only">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </span>
+              设置
+            </a></li>
+          <li>
+            <a href="#tk11-settings" id="navTK11Settings" class="tk11-only" style="display: none;">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </span>
+              设置
+            </a>
+          </li>
+          <li>
+            <a href="#mirror" id="navMirror">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M8 21h8" />
+                  <path d="M12 17v4" />
+                </svg>
+              </span>
+              屏幕镜像
+            </a>
+          </li>
+          <li>
+            <a href="#smr" id="navSmr">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <path d="M4 4h16v16H4z" />
+                  <path d="M8 8h8" />
+                  <path d="M8 12h5" />
+                </svg>
+              </span>
+              短消息
+            </a>
+          </li>
+          <li>
+            <a href="#k1" id="navK1">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                  <rect x="5" y="2" width="14" height="20" rx="2" />
+                  <path d="M12 18h.01" />
+                </svg>
+              </span>
+              UV-K1
+            </a>
+          </li>
+        </ul>
+        <div class="sidebar-footer">
+          <small id="footerCopyright"></small>
+          <small>
+            工具适用于固件：
+            <a href="https://github.com/joaquimorg/UV-KX-firmware" target="_blank" rel="noopener">github.com/joaquimorg/UV-KX-firmware</a>
+          </small>
+        </div>
+      </nav>
+    </main>
+
+    <!-- 频道进度模态框 -->
+    <div id="channelModal" class="modal-overlay" aria-hidden="true">
+      <div class="modal-card">
+        <h2 id="modalTitle">处理中...</h2>
+        <p id="modalMessage" class="muted">正在与无线电通信。</p>
+        <div class="progress active">
+          <div class="progress-label">
+            <span>进度</span>
+            <span id="modalPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="modalFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置进度模态框 -->
+    <div id="settingsModal" class="modal-overlay" aria-hidden="true">
+      <div class="modal-card">
+        <h2 id="settingsModalTitle">处理中...</h2>
+        <p id="settingsModalMessage" class="muted">正在与无线电通信。</p>
+        <div class="progress active">
+          <div class="progress-label">
+            <span>进度</span>
+            <span id="settingsModalPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="settingsModalFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 主题切换器
+      (function() {
+        const themeSelect = document.getElementById('themeSelect');
+        const savedTheme = localStorage.getItem('k5-editor-theme') || 'dark';
+        
+        // 加载时应用保存的主题
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeSelect.value = savedTheme;
+        
+        // 处理主题更改
+        themeSelect.addEventListener('change', function() {
+          const theme = this.value;
+          document.documentElement.setAttribute('data-theme', theme);
+          localStorage.setItem('k5-editor-theme', theme);
+        });
+      })();
+    </script>
+    <script src="js/spa.js" type="module"></script>
+    <script src="js/protocol.js" type="module"></script>
+    <script src="js/protocol-tk11.js" type="module"></script>
+    <script src="js/radio-selector.js" type="module"></script>
+    <script src="js/radio-protocol.js" type="module"></script>
+    <script src="js/serial-manager.js" type="module"></script>
+    <script src="js/profile-manager.js" type="module"></script>
+    <script src="js/app.js" type="module"></script>
+    <script src="js/channels.js" type="module"></script>
+    <script src="js/basic-settings.js" type="module"></script>
+    <script src="js/display-mirror.js" type="module"></script>
+    <script src="js/smr.js" type="module"></script>
+    <script src="js/display-mirror-joaquim.js" type="module"></script>
+    <script src="js/display-mirror-test.js" type="module"></script>
+  <script src="js/display-mirror-f4hwn.js" type="module"></script>
+    <script src="js/smr-joaquim-uv-kx.js" type="module"></script>
+    <script src="js/flash-k1.js" type="module"></script>
+    <script src="js/flash-k1-ui.js" type="module"></script>
+    <script src="js/flash-rt890.js" type="module"></script>
+    <script src="js/flash-rt890-ui.js" type="module"></script>
+    <script src="js/tk11-settings.js" type="module"></script>
+    <script src="js/spi-rt890.js"></script>
+    <script src="js/spi-rt890-ui.js"></script>
+    <script src="js/dtmf.js" type="module"></script>
+    <script src="js/radio.js" type="module"></script>
+    <script src="js/hexview.js" type="module"></script>
+    
+    <!-- 选项卡切换逻辑 -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // 设置选项卡功能
+        const tabBtns = document.querySelectorAll('.settings-tabs .tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const settingsProgress = document.querySelector('.settings-tabs-container ~ .progress');
+        
+        tabBtns.forEach(btn => {
+          btn.addEventListener('click', function() {
+            const targetTab = this.dataset.tab;
+            
+            // 从所有按钮和内容中移除激活状态
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            
+            // 为点击的按钮和相应内容添加激活状态
+            this.classList.add('active');
+            const targetContent = document.getElementById('tab-' + targetTab);
+            if (targetContent) {
+              targetContent.classList.add('active');
+            }
+            
+            // 根据活动选项卡显示/隐藏设置面板
+            // 仅对 firmware-profile 选项卡显示 settingsPanel
+            if (settingsPanel) {
+              if (targetTab === 'firmware-profile') {
+                settingsPanel.style.display = '';
+                if (settingsProgress) settingsProgress.style.display = '';
+              } else {
+                settingsPanel.style.display = 'none';
+                if (settingsProgress) settingsProgress.style.display = 'none';
+              }
+            }
+          });
+        });
+        
+        console.log('选项卡切换已初始化');
+      });
+    </script>
+  
+                        <footer class="page-footer">
+          <p>版权所有 2026 和 <span id="baseline-developed">由</span>&nbsp;<a href="https://github.com/spm81" target="_blank">Matoz</a> 开发，基于 <a href="https://home.joaquim.org/k5/" target="_blank">Joaquim(joaquim.org).</a><br>特别感谢 <a href="https://github.com/whosmatt/uvmod" target="_blank" rel="noopener">whosmatt</a> (UVMOD 之父，后来演变为 UVTOOLS)</p>
+        </footer>
+
+  </body>
+</html>
